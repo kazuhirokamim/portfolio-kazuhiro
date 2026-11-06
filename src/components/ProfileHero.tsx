@@ -21,21 +21,21 @@ export function ProfileHero() {
       <CanvasParticles className="opacity-30" count={140} />
 
       <div className="relative mx-auto flex max-w-[1000px] flex-col items-center justify-center gap-10 md:flex-row md:gap-16">
-        {/* Profile Visual with Real Portrait (Enquadrado perfeitamente) */}
+        {/* Profile Visual with Real Portrait (Enquadrado em retangulo editorial com ombros visíveis) */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="relative h-[260px] w-[260px] shrink-0 overflow-hidden rounded-[2.5rem] border border-border-strong/40 bg-paper p-3 shadow-md md:h-[320px] md:w-[320px]"
+          className="relative h-[360px] w-[260px] shrink-0 overflow-hidden rounded-[2.5rem] border border-border-strong/40 bg-paper p-3 shadow-md md:h-[430px] md:w-[310px]"
         >
           <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-ink/5">
             <Image
               src="/images/philip-portrait.jpg"
               alt={SITE.fullName}
               fill
-              sizes="(min-width: 768px) 320px, 260px"
+              sizes="(min-width: 768px) 310px, 260px"
               priority
-              className="object-cover object-[center_35%] grayscale contrast-[1.05] transition-transform duration-500 hover:scale-105"
+              className="object-cover object-[center_84%] grayscale contrast-[1.05] transition-transform duration-500 hover:scale-105"
             />
           </div>
         </motion.div>

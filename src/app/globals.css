@@ -1,42 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #ffffff;
-  --paper: #fafafa;
-  --ink: #111111;
-  --ink-soft: #555555;
-  --border-subtle: #e5e5e5;
-  --border-strong: #a3a3a3;
-  --btn-primary: #353535;
+  /* Paleta "Meio Bege Acinzentado" da IDE Antigravity / Warm Gray Canvas */
+  --bg: #f4f1ea;
+  --paper: #e9e5dc;
+  --paper-elevated: #fcfbf9;
+  --ink: #211f1d;
+  --ink-soft: #615d57;
+  --border-subtle: #ded8cb;
+  --border-strong: #c2baa9;
+  --btn-primary: #282523;
   --accent: #fd601a;
-  --accent-2: #222222;
-  --success: #3cb04c;
-  --cursor-a: #555555;
-  --cursor-b: #111111;
-  --cursor-halo: #f4f4f4;
+  --accent-2: #3a3734;
+  --success: #2e8b57;
+  --cursor-a: #615d57;
+  --cursor-b: #211f1d;
+  --cursor-halo: #ded8cb;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #0d0d11;
-  --paper: #16161c;
-  --ink: #f4f4f6;
-  --ink-soft: #a1a1aa;
-  --border-subtle: #27272a;
-  --border-strong: #52525b;
-  --btn-primary: #ffffff;
+  --bg: #151413;
+  --paper: #1f1e1c;
+  --paper-elevated: #282724;
+  --ink: #ede9e1;
+  --ink-soft: #a8a49c;
+  --border-subtle: #2e2c29;
+  --border-strong: #45423d;
+  --btn-primary: #ede9e1;
   --accent: #ff7536;
-  --accent-2: #e4e4e7;
+  --accent-2: #e4e0d7;
   --success: #4ade80;
-  --cursor-a: #71717a;
+  --cursor-a: #a8a49c;
   --cursor-b: #ffffff;
-  --cursor-halo: #1f1f23;
+  --cursor-halo: #2e2c29;
   color-scheme: dark;
 }
 
 @theme {
   --color-bg: var(--bg);
   --color-paper: var(--paper);
+  --color-paper-elevated: var(--paper-elevated);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-border-subtle: var(--border-subtle);
@@ -75,14 +79,14 @@ body {
 }
 
 ::selection {
-  background: #111111;
-  color: #ffffff;
+  background: var(--ink);
+  color: var(--bg);
 }
 
 /* Duda style buttons */
 .btn-duda-primary {
   background-color: var(--btn-primary);
-  color: #ffffff;
+  color: #f7f5f0;
   border: 1px solid var(--btn-primary);
   border-radius: 9999px;
   padding: 0.85rem 1.6rem;
@@ -92,12 +96,12 @@ body {
 }
 
 [data-theme="dark"] .btn-duda-primary {
-  color: #111111;
+  color: #151413;
 }
 
 .btn-duda-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 20px rgba(43, 40, 38, 0.15);
   opacity: 0.94;
 }
 
@@ -117,10 +121,10 @@ body {
   color: var(--bg);
   border-color: var(--ink);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 20px rgba(43, 40, 38, 0.12);
 }
 
-/* Duda style rounded cards */
+/* Duda style rounded cards with warm gray-beige elevation */
 .card-duda {
   background-color: var(--paper);
   border: 1px solid var(--border-subtle);
@@ -131,5 +135,5 @@ body {
 .card-duda:hover {
   border-color: var(--border-strong);
   transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 16px 36px rgba(43, 40, 38, 0.08);
 }

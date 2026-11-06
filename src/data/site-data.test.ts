@@ -66,5 +66,8 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     const footer = CONTENT.footer;
     assert.ok(footer.rights.pt && footer.rights.en);
     assert.ok(footer.madeBy.pt && footer.madeBy.en);
+
+    // Validação de caminhos de assets e avatar
+    assert.ok(typeof SITE.fullName === "string" && SITE.fullName.length > 0);
   });
 });
