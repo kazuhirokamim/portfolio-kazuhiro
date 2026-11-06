@@ -1,27 +1,26 @@
-import { Header } from "@/components/Header";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { CustomCursor } from "@/components/CustomCursor";
-import { HeroSection } from "@/components/HeroSection";
+import { Header } from "@/components/Header";
+import { ProfileHero } from "@/components/ProfileHero";
 import { AboutSection } from "@/components/AboutSection";
-import { DraggableSkills } from "@/components/DraggableSkills";
-import { FeaturedWork } from "@/components/FeaturedWork";
-import { ProjectsTimeline } from "@/components/ProjectsTimeline";
+import { ExperienceSection } from "@/components/ExperienceSection";
+import { ProjectsSection } from "@/components/ProjectsSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <>
+    <LanguageProvider>
       <CustomCursor />
       <Header />
       <main className="relative flex flex-col">
-        <HeroSection />
+        <ProfileHero />
         <AboutSection />
-        <DraggableSkills />
-        <FeaturedWork />
-        <ProjectsTimeline />
+        <ExperienceSection />
+        <ProjectsSection />
         <ContactSection />
       </main>
       <Footer />
-    </>
+    </LanguageProvider>
   );
 }

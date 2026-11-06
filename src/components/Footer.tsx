@@ -1,48 +1,48 @@
 "use client";
 
-import { SITE } from "@/data/site-data";
+import Link from "next/link";
 import { ArrowUp } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { CONTENT, SITE } from "@/data/site-data";
 
 export function Footer() {
+  const { language } = useLanguage();
+  const nav = CONTENT.nav;
+  const footer = CONTENT.footer;
+
   return (
-    <footer className="grid items-end gap-6 border-t border-ink/20 px-6 py-10 text-[13px] md:grid-cols-3 md:px-14">
-      {/* Col 1 */}
-      <div>
-        <p className="font-sans font-medium leading-tight text-ink">
-          Designed &amp; Developed
-          <br />
-          by <span className="font-semibold text-accent">{SITE.name}</span>
+    <footer className="border-t border-border-subtle bg-paper/60 px-6 py-12 transition-colors">
+      <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+        {/* Navigation Links */}
+        <nav className="flex flex-wrap items-center justify-center gap-6 font-sans text-sm font-medium text-ink-soft">
+          <Link href="#about" className="transition-colors hover:text-ink">
+            {nav.about[language]}
+          </Link>
+          <Link href="#experience" className="transition-colors hover:text-ink">
+            {nav.experience[language]}
+          </Link>
+          <Link href="#projects" className="transition-colors hover:text-ink">
+            {nav.projects[language]}
+          </Link>
+          <Link href="#contact" className="transition-colors hover:text-ink">
+            {nav.contact[language]}
+          </Link>
+        </nav>
+
+        {/* Copyright */}
+        <p className="font-sans text-[13px] text-ink-soft">
+          {footer.madeBy[language]}{" "}
+          <span className="font-semibold text-ink">{SITE.name}</span>.{" "}
+          {footer.rights[language]}
         </p>
-      </div>
 
-      {/* Col 2 */}
-      <div className="flex flex-wrap gap-3 md:justify-center">
+        {/* Back to top */}
         <a
-          href={SITE.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-full border border-ink px-5 py-2 font-mono text-[11px] uppercase text-ink transition-colors hover:bg-ink hover:text-paper"
+          href="#profile"
+          className="inline-flex items-center gap-1.5 font-sans text-sm font-medium text-ink transition-transform hover:-translate-y-0.5"
         >
-          LinkedIn
-        </a>
-        <a
-          href={SITE.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-full border border-ink px-5 py-2 font-mono text-[11px] uppercase text-ink transition-colors hover:bg-ink hover:text-paper"
-        >
-          GitHub
-        </a>
-      </div>
-
-      {/* Col 3 */}
-      <div className="font-mono text-[12px] md:text-right">
-        <p className="text-ink-soft">© 2026 - All Rights Reserved</p>
-        <a
-          href="#hero"
-          className="mt-1 inline-flex items-center gap-1 font-sans font-medium text-ink transition-colors hover:text-accent"
-        >
-          Back to top <ArrowUp className="h-3.5 w-3.5" />
+          <span>Top</span>
+          <ArrowUp className="h-4 w-4" />
         </a>
       </div>
     </footer>

@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fffcf3;
-  --ink: #030309;
-  --ink-soft: #222222;
-  --paper: #fcfaf8;
+  --bg: #ffffff;
+  --paper: #fafafa;
+  --ink: #111111;
+  --ink-soft: #555555;
+  --border-subtle: #e5e5e5;
+  --border-strong: #a3a3a3;
+  --btn-primary: #353535;
   --accent: #fd601a;
-  --accent-2: #9342fc;
+  --accent-2: #222222;
   --success: #3cb04c;
-  --border-subtle: rgba(3, 3, 9, 0.1);
-  --cursor-a: #3a3a40;
-  --cursor-b: #030309;
+  --cursor-a: #555555;
+  --cursor-b: #111111;
   --cursor-halo: #f4f4f4;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #09090d;
-  --ink: #f5f5f7;
+  --bg: #0d0d11;
+  --paper: #16161c;
+  --ink: #f4f4f6;
   --ink-soft: #a1a1aa;
-  --paper: #141419;
+  --border-subtle: #27272a;
+  --border-strong: #52525b;
+  --btn-primary: #ffffff;
   --accent: #ff7536;
-  --accent-2: #a855f7;
+  --accent-2: #e4e4e7;
   --success: #4ade80;
-  --border-subtle: rgba(245, 245, 247, 0.12);
   --cursor-a: #71717a;
   --cursor-b: #ffffff;
   --cursor-halo: #1f1f23;
@@ -32,9 +36,12 @@
 
 @theme {
   --color-bg: var(--bg);
+  --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-paper: var(--paper);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-btn-primary: var(--btn-primary);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-success: var(--success);
@@ -55,27 +62,8 @@
   }
 }
 
-@keyframes marquee-x {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
 .animate-sticker-spin {
   animation: sticker-spin 10s linear infinite;
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee-x 36s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
 }
 
 body {
@@ -83,10 +71,65 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 ::selection {
-  background: var(--accent);
+  background: #111111;
   color: #ffffff;
+}
+
+/* Duda style buttons */
+.btn-duda-primary {
+  background-color: var(--btn-primary);
+  color: #ffffff;
+  border: 1px solid var(--btn-primary);
+  border-radius: 9999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] .btn-duda-primary {
+  color: #111111;
+}
+
+.btn-duda-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  opacity: 0.94;
+}
+
+.btn-duda-secondary {
+  background-color: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 9999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-duda-secondary:hover {
+  background-color: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Duda style rounded cards */
+.card-duda {
+  background-color: var(--paper);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2rem;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-duda:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.06);
 }

@@ -1,67 +1,69 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { SITE, CASES, SKILLS, TIMELINE, NAV } from "./site-data.ts";
+import { SITE, CONTENT } from "./site-data.ts";
 
-describe("Site Data & Portfolio Integrity Suite (TDD)", () => {
+describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
   // 1. Caminho Feliz (Happy Path)
-  test("Cenário 1 (Happy Path): SITE contém metadados pessoais válidos e completos", () => {
+  test("Cenário 1 (Happy Path): SITE e CONTENT possuem dados e metadados bilíngues completos", () => {
     assert.equal(SITE.name, "Philip Kazuhiro");
-    assert.equal(SITE.fullName, "Philip Kazuhiro Kamimura");
     assert.ok(SITE.email.includes("@"));
-    assert.ok(SITE.email.endsWith(".com"));
     assert.ok(SITE.linkedin.startsWith("https://www.linkedin.com/in/"));
     assert.ok(SITE.github.startsWith("https://github.com/"));
-    assert.ok(SITE.portraitAside.text.length > 20);
-    // Validação de que 60 FPS foi removido conforme solicitação explícita do usuário
-    assert.ok(!SITE.portraitAside.text.includes("60 FPS"), "Texto do aside não deve conter '60 FPS'");
-    // Validação de que não é 'Full Stack' genérico
-    assert.notEqual(SITE.roleTitle, "Full Stack");
+
+    // Validação de idiomas
+    assert.ok(CONTENT.hero.greeting.pt.length > 0);
+    assert.ok(CONTENT.hero.greeting.en.length > 0);
+    assert.notEqual(CONTENT.hero.greeting.pt, CONTENT.hero.greeting.en);
+
+    // Validação da ausência de '60 FPS' no posicionamento
+    assert.ok(
+      !CONTENT.hero.subtitle.pt.includes("60 FPS"),
+      "Hero subtitle PT não deve conter '60 FPS'"
+    );
+    assert.ok(
+      !CONTENT.hero.subtitle.en.includes("60 FPS"),
+      "Hero subtitle EN não deve conter '60 FPS'"
+    );
   });
 
   // 2. Casos de Borda (Edge Cases)
-  test("Cenário 2 (Edge Cases): CASES contém layouts válidos e métricas com valores não nulos", () => {
-    assert.ok(CASES.length >= 3, "Deve possuir pelo menos 3 cases principais");
+  test("Cenário 2 (Edge Cases): Projetos e Habilidades contêm suporte estrito a PT e EN", () => {
+    assert.ok(CONTENT.projects.items.length >= 3, "Deve possuir no mínimo 3 projetos");
 
-    for (const c of CASES) {
-      assert.ok(["full", "half"].includes(c.layout), `Layout inválido para ${c.slug}: ${c.layout}`);
-      assert.ok(c.headline.length > 0, `Headline vazia em ${c.slug}`);
-      assert.ok(c.tags.length > 0, `Tags vazias em ${c.slug}`);
-      assert.ok(c.insights.length > 0, `Insights vazios em ${c.slug}`);
+    for (const proj of CONTENT.projects.items) {
+      assert.ok(proj.title.length > 0);
+      assert.ok(proj.category.pt.length > 0);
+      assert.ok(proj.category.en.length > 0);
+      assert.ok(proj.description.pt.length > 0);
+      assert.ok(proj.description.en.length > 0);
+      assert.ok(proj.metrics.value.length > 0);
+      assert.ok(proj.metrics.label.pt.length > 0);
+      assert.ok(proj.metrics.label.en.length > 0);
+      assert.ok(proj.tags.length > 0);
+    }
 
-      for (const insight of c.insights) {
-        assert.ok(insight.value.trim().length > 0, "Valor do insight não pode ser vazio");
-        assert.ok(insight.label.trim().length > 0, "Label do insight não pode ser vazio");
+    for (const group of CONTENT.experience.groups) {
+      assert.ok(group.title.pt.length > 0);
+      assert.ok(group.title.en.length > 0);
+      assert.ok(group.skills.length > 0);
+      for (const s of group.skills) {
+        assert.ok(s.name.length > 0);
+        assert.ok(s.level.pt.length > 0);
+        assert.ok(s.level.en.length > 0);
       }
     }
   });
 
-  // 3. Tratamento de Erro / Invariantes de Design (Error & Boundaries)
-  test("Cenário 3 (Error Path): SKILLS e NAV não contêm estilos ou rotas indefinidas", () => {
-    const validStyles = [
-      "filled",
-      "outline",
-      "serif",
-      "dot",
-      "bold",
-      "rot-left",
-      "rot-right",
-      "circle-sm",
-      "circle-lg",
-    ];
+  // 3. Tratamento de Erro / Integridade de Navegação (Error & Boundaries)
+  test("Cenário 3 (Error Path): Navegação e Footer não contêm rotas ou rótulos indefinidos", () => {
+    const nav = CONTENT.nav;
+    assert.ok(nav.about.pt && nav.about.en);
+    assert.ok(nav.experience.pt && nav.experience.en);
+    assert.ok(nav.projects.pt && nav.projects.en);
+    assert.ok(nav.contact.pt && nav.contact.en);
 
-    for (const s of SKILLS) {
-      assert.ok(
-        validStyles.includes(s.style),
-        `Estilo inválido '${s.style}' na skill '${s.label}'`
-      );
-      assert.ok(s.label.trim().length > 0, "Label de skill não pode ser string vazia");
-    }
-
-    for (const n of NAV) {
-      assert.ok(n.href.startsWith("#") || n.href.startsWith("/"), `Href inválido: ${n.href}`);
-      assert.ok(n.label.length > 0, "Label de navegação não pode ser vazio");
-    }
-
-    assert.ok(TIMELINE.length > 0, "Timeline não pode estar vazia");
+    const footer = CONTENT.footer;
+    assert.ok(footer.rights.pt && footer.rights.en);
+    assert.ok(footer.madeBy.pt && footer.madeBy.en);
   });
 });

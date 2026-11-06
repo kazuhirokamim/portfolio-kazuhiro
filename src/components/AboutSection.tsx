@@ -1,56 +1,87 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Activity, ShieldCheck, ShoppingCart, Sparkles } from "lucide-react";
-import { SITE } from "@/data/site-data";
+import { Award, Briefcase, GraduationCap } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { CONTENT } from "@/data/site-data";
 
 export function AboutSection() {
+  const { language } = useLanguage();
+  const about = CONTENT.about;
+
   return (
-    <section id="about" className="px-5 py-20 md:px-12 md:py-32">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-[1240px]"
-      >
-        <p className="text-[clamp(1.85rem,3.8vw,3.4rem)] font-medium leading-[1.25] tracking-[-0.02em] text-ink">
-          Hi, I&apos;m{" "}
-          <span className="font-semibold underline decoration-accent underline-offset-4">
-            {SITE.name}
-          </span>{" "}
-          <span className="inline-block animate-bounce text-[0.9em]">👋</span>,
-          building software since{" "}
-          <span className="whitespace-nowrap">
-            <span className="mx-[0.05em] inline-block rounded-full border-[1.5px] border-ink px-[0.38em] py-[0.02em] text-[0.9em] font-semibold">
-              {SITE.startYear}
-            </span>
-            ,
-          </span>{" "}
-          focused on{" "}
-          <span className="font-semibold text-accent">telemetry &amp; Edge SDKs</span>{" "}
-          <Activity
-            className="inline-block h-[0.95em] w-[0.95em] align-[-0.12em] text-accent"
-            aria-hidden="true"
-          />
-          , resilient APIs{" "}
-          <ShieldCheck
-            className="inline-block h-[0.95em] w-[0.95em] align-[-0.12em] text-accent-2"
-            aria-hidden="true"
-          />
-          , high-conversion e-commerce{" "}
-          <ShoppingCart
-            className="inline-block h-[0.95em] w-[0.95em] align-[-0.12em] text-success"
-            aria-hidden="true"
-          />{" "}
-          and real-world impact{" "}
-          <Sparkles
-            className="inline-block h-[0.95em] w-[0.95em] align-[-0.12em] text-accent"
-            aria-hidden="true"
-          />
-          .
-        </p>
-      </motion.div>
+    <section id="about" className="px-6 py-20 md:py-28">
+      <div className="mx-auto max-w-[1050px]">
+        {/* Section Heading (Duda Style) */}
+        <div className="text-center">
+          <p className="text-[1rem] font-semibold text-ink-soft">
+            {about.subtitle[language]}
+          </p>
+          <h2 className="mt-1 font-sans text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
+            {about.title[language]}
+          </h2>
+        </div>
+
+        {/* 2 Symmetric Rounded Bento Cards (Duda Style) */}
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+          {/* Card 1: Experience */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="card-duda flex flex-col items-center p-8 text-center"
+          >
+            <div className="grid h-12 w-12 place-items-center rounded-full bg-ink/5 text-ink">
+              <Briefcase className="h-6 w-6" />
+            </div>
+            <h3 className="mt-4 font-sans text-xl font-bold text-ink">
+              {about.cards.experience.title[language]}
+            </h3>
+            <p className="mt-1 font-mono text-[13px] font-semibold text-ink-soft">
+              {about.cards.experience.role[language]}
+            </p>
+            <p className="mt-3 font-sans text-[0.95rem] leading-relaxed text-ink-soft">
+              {about.cards.experience.text[language]}
+            </p>
+          </motion.div>
+
+          {/* Card 2: Education */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="card-duda flex flex-col items-center p-8 text-center"
+          >
+            <div className="grid h-12 w-12 place-items-center rounded-full bg-ink/5 text-ink">
+              <GraduationCap className="h-6 w-6" />
+            </div>
+            <h3 className="mt-4 font-sans text-xl font-bold text-ink">
+              {about.cards.education.title[language]}
+            </h3>
+            <p className="mt-1 font-mono text-[13px] font-semibold text-ink-soft">
+              {about.cards.education.role[language]}
+            </p>
+            <p className="mt-3 font-sans text-[0.95rem] leading-relaxed text-ink-soft">
+              {about.cards.education.text[language]}
+            </p>
+          </motion.div>
+        </div>
+
+        {/* Narrative Bio */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="mx-auto mt-10 max-w-[860px] text-center"
+        >
+          <p className="font-sans text-[1.02rem] leading-relaxed text-ink-soft md:text-[1.08rem]">
+            {about.bio[language]}
+          </p>
+        </motion.div>
+      </div>
     </section>
   );
 }

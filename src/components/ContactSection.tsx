@@ -1,7 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
-import { SITE } from "@/data/site-data";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { LinkedinIcon } from "./Icons";
+import { useLanguage } from "@/context/LanguageContext";
+import { CONTENT, SITE } from "@/data/site-data";
 
 function FloatingCursorSvg({ className = "" }: { className?: string }) {
   return (
@@ -10,30 +13,30 @@ function FloatingCursorSvg({ className = "" }: { className?: string }) {
       viewBox="0 0 130 150"
       overflow="visible"
       className={className}
-      animate={{ x: [0, 6, 0], y: [0, -6, 0] }}
+      animate={{ x: [0, 5, 0], y: [0, -5, 0] }}
       transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
     >
       <defs>
-        <linearGradient id="contactCur" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="dudaContactCur" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--cursor-a)" />
           <stop offset="1" stopColor="var(--cursor-b)" />
         </linearGradient>
-        <filter id="curShadow" x="-20%" y="-20%" width="150%" height="150%">
-          <feDropShadow dx="4" dy="8" stdDeviation="5" floodColor="#000" floodOpacity="0.28" />
+        <filter id="dudaCurShadow" x="-20%" y="-20%" width="150%" height="150%">
+          <feDropShadow dx="3" dy="6" stdDeviation="4" floodColor="#000" floodOpacity="0.18" />
         </filter>
       </defs>
-      <g filter="url(#curShadow)">
+      <g filter="url(#dudaCurShadow)">
         <path
           d="M14 8 108 62 66 76 90 126 68 136 44 86 14 114Z"
           style={{ fill: "var(--cursor-halo)", stroke: "var(--cursor-halo)" }}
-          strokeWidth="14"
+          strokeWidth="12"
           strokeLinejoin="round"
         />
         <path
           d="M14 8 108 62 66 76 90 126 68 136 44 86 14 114Z"
-          fill="url(#contactCur)"
-          stroke="url(#contactCur)"
-          strokeWidth="4"
+          fill="url(#dudaContactCur)"
+          stroke="url(#dudaContactCur)"
+          strokeWidth="3.5"
           strokeLinejoin="round"
         />
       </g>
@@ -42,42 +45,72 @@ function FloatingCursorSvg({ className = "" }: { className?: string }) {
 }
 
 export function ContactSection() {
+  const { language } = useLanguage();
+  const contact = CONTENT.contact;
+
   return (
-    <section id="contact" className="relative overflow-hidden px-4 pb-36 pt-16 text-center md:pb-52 md:pt-28">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-[1240px]"
-      >
-        <h2 className="font-display font-black leading-[0.95] tracking-[-0.04em] text-[min(9vw,7.6rem)] text-ink">
-          Interested in
-          <br />
-          <span className="text-accent underline decoration-ink underline-offset-8">
-            Working together?
-          </span>
+    <section id="contact" className="px-6 py-20 md:py-32">
+      <div className="mx-auto max-w-[900px] text-center">
+        {/* Section Heading (Duda Style) */}
+        <p className="text-[1rem] font-semibold text-ink-soft">
+          {contact.subtitle[language]}
+        </p>
+        <h2 className="mt-1 font-sans text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
+          {contact.title[language]}
         </h2>
 
-        {/* Contact Container with Floating 3D Cursor */}
-        <div className="relative mx-auto mt-10 w-fit">
-          <p className="font-sans text-[clamp(1.1rem,1.8vw,1.5rem)] font-light text-ink-soft">
-            Contact me:
-          </p>
+        {/* Central Contact Rounded Box (Duda Style + Rodrigo Cursor) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="relative mx-auto mt-10 flex flex-wrap items-center justify-center gap-6 rounded-[2.2rem] border border-border-strong/70 bg-paper p-6 md:p-8"
+        >
+          {/* Email Container */}
           <a
             href={`mailto:${SITE.email}`}
-            className="mt-1 inline-block font-sans text-[clamp(1.1rem,2vw,1.75rem)] font-medium text-ink transition-colors hover:text-accent hover:underline"
+            className="flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-ink hover:scale-105"
           >
-            {SITE.email}
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg">
+              <Mail className="h-4 w-4" />
+            </div>
+            <span className="font-sans text-[0.98rem] font-medium text-ink">
+              {SITE.email}
+            </span>
           </a>
 
-          <FloatingCursorSvg className="pointer-events-none absolute -right-[clamp(65px,8vw,120px)] top-[40%] h-[clamp(56px,7vw,96px)] w-[clamp(48px,6vw,84px)]" />
-        </div>
+          {/* LinkedIn Container */}
+          <a
+            href={SITE.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-ink hover:scale-105"
+          >
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg">
+              <LinkedinIcon className="h-4 w-4" />
+            </div>
+            <span className="font-sans text-[0.98rem] font-medium text-ink">
+              LinkedIn
+            </span>
+          </a>
 
-        <p className="mt-6 font-mono text-[13px] text-ink-soft">
-          {SITE.location} · {SITE.phone}
-        </p>
-      </motion.div>
+          {/* Subtle floating 3D cursor from Rodrigo Scharp */}
+          <FloatingCursorSvg className="pointer-events-none absolute -right-6 -top-6 hidden h-16 w-14 md:block" />
+        </motion.div>
+
+        {/* Additional Location & Phone Details */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-[13px] font-mono text-ink-soft">
+          <span className="flex items-center gap-1.5">
+            <MapPin className="h-4 w-4" />
+            {SITE.location}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Phone className="h-4 w-4" />
+            {SITE.phone}
+          </span>
+        </div>
+      </div>
     </section>
   );
 }

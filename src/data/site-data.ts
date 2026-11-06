@@ -1,187 +1,205 @@
-export interface CaseStudy {
-  slug: string;
-  n: string;
-  read: string;
-  headline: Array<{ text: string; bold?: boolean }>;
-  tags: string[];
-  insights: Array<{ value: string; label: string }>;
-  live?: string;
-  repo?: string;
-  layout: "full" | "half";
-}
+export type Language = "pt" | "en";
 
-export interface SkillItem {
-  label: string;
-  style:
-    | "filled"
-    | "outline"
-    | "serif"
-    | "dot"
-    | "bold"
-    | "rot-left"
-    | "rot-right"
-    | "circle-sm"
-    | "circle-lg";
-}
-
-export interface TimelineRow {
-  year: string;
+export interface ProjectItem {
+  id: string;
   title: string;
-  cta?: "live" | "repo" | "soon";
-  href?: string;
-  image?: string;
+  category: { pt: string; en: string };
+  badge: string;
+  tags: string[];
+  metrics: { value: string; label: { pt: string; en: string } };
+  description: { pt: string; en: string };
+  repo?: string;
+  live?: string;
+}
+
+export interface SkillGroup {
+  title: { pt: string; en: string };
+  skills: Array<{ name: string; level: { pt: string; en: string } }>;
 }
 
 export const SITE = {
   name: "Philip Kazuhiro",
   fullName: "Philip Kazuhiro Kamimura",
-  roleTitle: "Software Engineer",
-  roleTag: "telemetry",
-  location: "Campo Grande, MS",
   email: "kazuhirokamim@gmail.com",
   phone: "+55 (67) 9 8186-1222",
+  location: "Campo Grande, MS",
   linkedin: "https://www.linkedin.com/in/philip-kazuhiro",
   github: "https://github.com/kazuhirokamim",
-  startYear: "2023",
-  portraitAside: {
-    badge: "Edge & Telemetria",
-    text: "Telemetria & Edge SDKs: reconciliação de dados em tempo real, processamento efêmero e zero retenção de dados sensíveis.",
-  },
+  cvLink: "#",
 };
 
-export const SKILLS: SkillItem[] = [
-  { label: "TypeScript", style: "filled" },
-  { label: "React 18", style: "outline" },
-  { label: "Node.js", style: "serif" },
-  { label: "Tailwind CSS", style: "outline" },
-  { label: "Chrome Extensions", style: "rot-left" },
-  { label: "Firebase RTDB", style: "filled" },
-  { label: "APIs RESTful", style: "circle-sm" },
-  { label: "Vitest", style: "dot" },
-  { label: "TDD", style: "bold" },
-  { label: "Python", style: "rot-right" },
-  { label: "VTEX & GA4", style: "circle-sm" },
-  { label: "&", style: "circle-lg" },
-];
-
-export const CASES: CaseStudy[] = [
-  {
-    slug: "pulsense",
-    n: "01",
-    read: "Telemetria & SaaS",
-    headline: [
-      { text: "Pulsense", bold: true },
-      { text: ": normalização semântica e telemetria na Edge reconciliando " },
-      { text: "+250.000 eventos", bold: true },
-      { text: " em tempo real" },
-    ],
-    tags: ["TYPESCRIPT", "EDGE SDK", "FIREBASE RTDB", "E-COMMERCE"],
-    insights: [
-      { value: "+250k", label: "eventos em tempo real reconciliados sem divergência de SKU" },
-      { value: "02/2026", label: "reconciliação assíncrona entre DataLayer VTEX e GA4" },
-    ],
-    layout: "full",
+export const CONTENT = {
+  nav: {
+    about: { pt: "Sobre", en: "About" },
+    experience: { pt: "Experiência", en: "Experience" },
+    projects: { pt: "Projetos", en: "Projects" },
+    contact: { pt: "Contato", en: "Contact" },
   },
-  {
-    slug: "doc2fill",
-    n: "02",
-    read: "GovTech & Compliance",
-    headline: [
-      { text: "Doc2Fill", bold: true },
-      { text: ": extensão web com " },
-      { text: "Zero-Retention", bold: true },
-      { text: " para automação de documentos fiscais" },
-    ],
-    tags: ["MANIFEST V3", "TYPESCRIPT", "LGPD", "HMAC-SHA256"],
-    insights: [
-      { value: "200+", label: "testes automatizados com validação SEFAZ e portais corporativos" },
-      { value: "0 bytes", label: "retenção de dados sensíveis em conformidade estrita com LGPD" },
-    ],
-    repo: "https://github.com/kazuhirokamim/doc2fill",
-    layout: "half",
+  hero: {
+    greeting: { pt: "Olá, sou o", en: "Hello, I'm" },
+    role: {
+      pt: "Engenheiro de Software",
+      en: "Software Engineer",
+    },
+    subtitle: {
+      pt: "Telemetria Web · Edge SDKs · Sistemas de Alta Confiabilidade",
+      en: "Web Telemetry · Edge SDKs · High-Reliability Systems",
+    },
+    ctaCv: { pt: "Baixar CV", en: "Download CV" },
+    ctaContact: { pt: "Contato", en: "Contact Info" },
   },
-  {
-    slug: "byte-burger",
-    n: "03",
-    read: "Gastronomia & E-commerce",
-    headline: [
-      { text: "byte.burger", bold: true },
-      { text: ": plataforma de delivery com " },
-      { text: "carrinho reativo e design system próprio", bold: true },
-    ],
-    tags: ["REACT 18", "TYPESCRIPT", "VITE", "TAILWIND CSS"],
-    insights: [
-      { value: "SPA", label: "jornada completa de compra, filtros dinâmicos e simulação de checkout" },
-      { value: "Design System", label: "componentes modulares e micro-interações táteis" },
-    ],
-    repo: "https://github.com/kazuhirokamim/byte.burger",
-    layout: "half",
+  about: {
+    subtitle: { pt: "Saiba mais sobre mim", en: "Get to know more" },
+    title: { pt: "Sobre Mim", en: "About Me" },
+    cards: {
+      experience: {
+        title: { pt: "Experiência", en: "Experience" },
+        role: { pt: "Pulsense & B2B SaaS", en: "Pulsense & B2B SaaS" },
+        text: {
+          pt: "+250.000 eventos de telemetria reconciliados na Edge, normalização semântica DataLayer VTEX e GA4 em tempo real.",
+          en: "+250,000 telemetry events reconciled at the Edge, real-time semantic normalization of VTEX DataLayer and GA4.",
+        },
+      },
+      education: {
+        title: { pt: "Formação & Marcos", en: "Education & Milestones" },
+        role: { pt: "Análise e Desenvolvimento", en: "Software Engineering" },
+        text: {
+          pt: "UCDB (conclusão 2026), intercâmbio acadêmico na Soka University of America (Califórnia) e Aprovado no Concurso Público da AGU (TI).",
+          en: "UCDB (2026), academic exchange at Soka University of America (California), and AGU IT Public Competition Laureate.",
+        },
+      },
+    },
+    bio: {
+      pt: "Desenvolvedor de Software focado em TypeScript, React e Node.js. Desenvolvo SDKs leves em JavaScript para execução na Edge, reconciliando divergências de disparos assíncronos e recuperando a visibilidade de carrinhos abandonados. No projeto Doc2Fill, arquitetei uma extensão com processamento efêmero em memória e zero retenção de dados sensíveis na nuvem em estrita conformidade com a LGPD, validada por mais de 200 testes automatizados.",
+      en: "Software Engineer focused on TypeScript, React, and Node.js. I build lightweight Edge JavaScript SDKs reconciling asynchronous telemetry and restoring cart abandonment visibility. In Doc2Fill, architected a Zero-Retention browser extension with ephemeral memory processing in strict compliance with privacy regulations (LGPD), certified by 200+ automated tests.",
+    },
   },
-  {
-    slug: "clickspot",
-    n: "04",
-    read: "Hardware Leve & PWA",
-    headline: [
-      { text: "ClickSpot", bold: true },
-      { text: ": aplicação PWA com integração " },
-      { text: "NFC física", bold: true },
-      { text: " para acionamentos instantâneos" },
-    ],
-    tags: ["PWA", "WEB NFC", "TYPESCRIPT", "MOBILE"],
-    insights: [
-      { value: "Instantâneo", label: "leitura de tags NFC com resposta imediata e zero instalação" },
-      { value: "Local-First", label: "arquitetura offline-first com sincronização em background" },
-    ],
-    repo: "https://github.com/kazuhirokamim",
-    layout: "full",
+  experience: {
+    subtitle: { pt: "Explore minhas", en: "Explore my" } as const,
+    title: { pt: "Experiências & Habilidades", en: "Experience & Skills" } as const,
+    groups: [
+      {
+        title: { pt: "Telemetria & Edge", en: "Telemetry & Edge" },
+        skills: [
+          { name: "JavaScript Edge SDK", level: { pt: "Avançado", en: "Advanced" } },
+          { name: "DataLayer VTEX", level: { pt: "Produção", en: "Production" } },
+          { name: "Google Analytics 4", level: { pt: "Especialista", en: "Specialist" } },
+          { name: "Firebase RTDB", level: { pt: "Em tempo real", en: "Real-time" } },
+          { name: "Reconciliação Assíncrona", level: { pt: "Avançado", en: "Advanced" } },
+        ],
+      },
+      {
+        title: { pt: "Frontend & Performance", en: "Frontend & Performance" },
+        skills: [
+          { name: "TypeScript", level: { pt: "Sólido", en: "Solid" } },
+          { name: "React 18", level: { pt: "Avançado", en: "Advanced" } },
+          { name: "Tailwind CSS", level: { pt: "Moderno", en: "Modern" } },
+          { name: "Vite", level: { pt: "Produtivo", en: "Productive" } },
+          { name: "Design System Próprio", level: { pt: "Modular", en: "Modular" } },
+        ],
+      },
+      {
+        title: { pt: "Backend & Compliance", en: "Backend & Compliance" },
+        skills: [
+          { name: "Node.js & Express", level: { pt: "APIs RESTful", en: "RESTful APIs" } },
+          { name: "Python", level: { pt: "Pipelines", en: "Pipelines" } },
+          { name: "Zero-Retention (LGPD)", level: { pt: "Arquitetura", en: "Architecture" } },
+          { name: "HMAC-SHA256", level: { pt: "Criptografia", en: "Cryptography" } },
+          { name: "Vitest & TDD", level: { pt: "+200 testes", en: "+200 tests" } },
+        ],
+      },
+    ] as SkillGroup[],
   },
-];
-
-export const TIMELINE: TimelineRow[] = [
-  {
-    year: "2026 - Atual",
-    title: "Pulsense — Telemetria de E-commerce & SDK Edge",
-    cta: "soon",
+  projects: {
+    subtitle: { pt: "Navegue pelos meus", en: "Browse my recent" },
+    title: { pt: "Projetos em Destaque", en: "Featured Projects" },
+    items: [
+      {
+        id: "pulsense",
+        title: "Pulsense",
+        category: { pt: "Telemetria Web & B2B SaaS", en: "Web Telemetry & B2B SaaS" },
+        badge: "Production SaaS",
+        tags: ["TypeScript", "Edge SDK", "Firebase RTDB", "VTEX"],
+        metrics: {
+          value: "+250.000",
+          label: {
+            pt: "eventos em tempo real reconciliados sem divergência",
+            en: "real-time events reconciled without discrepancy",
+          },
+        },
+        description: {
+          pt: "SDK de normalização semântica na Edge para e-commerce. Reconcilia dados assíncronos de navegação e recupera funis de carrinhos abandonados.",
+          en: "Edge semantic normalization SDK for e-commerce. Reconciles asynchronous telemetry and recovers abandoned cart visibility.",
+        },
+      },
+      {
+        id: "doc2fill",
+        title: "Doc2Fill",
+        category: { pt: "Extensão Web & Compliance", en: "Web Extension & Compliance" },
+        badge: "Zero-Retention",
+        tags: ["Manifest V3", "TypeScript", "LGPD", "HMAC-SHA256"],
+        metrics: {
+          value: "200+ Testes",
+          label: {
+            pt: "suíte automatizada com validação de layouts SEFAZ",
+            en: "automated suite validating corporate fiscal layouts",
+          },
+        },
+        description: {
+          pt: "Extensão de navegador com processamento efêmero em memória e zero retenção de dados sensíveis para preenchimento em portais corporativos (AGU, SEI, SIAFI).",
+          en: "Browser extension with ephemeral in-memory processing and zero cloud data retention for corporate and government portal automation.",
+        },
+        repo: "https://github.com/kazuhirokamim/doc2fill",
+      },
+      {
+        id: "byte-burger",
+        title: "byte.burger",
+        category: { pt: "E-commerce & Delivery", en: "E-commerce & Delivery" },
+        badge: "Design System",
+        tags: ["React 18", "TypeScript", "Tailwind CSS", "Context API"],
+        metrics: {
+          value: "SPA Completa",
+          label: {
+            pt: "catálogo com filtros dinâmicos e carrinho reativo",
+            en: "dynamic catalog with real-time reactive cart",
+          },
+        },
+        description: {
+          pt: "Plataforma de delivery gastronômico com design system modular próprio, carrinho de compras reativo e simulação interativa de checkout.",
+          en: "Food delivery platform featuring a custom modular design system, reactive cart flow, and interactive checkout simulation.",
+        },
+        repo: "https://github.com/kazuhirokamim/byte.burger",
+      },
+      {
+        id: "clickspot",
+        title: "ClickSpot",
+        category: { pt: "PWA & Hardware Leve", en: "PWA & Hardware Integration" },
+        badge: "Web NFC",
+        tags: ["PWA", "Web NFC API", "TypeScript", "Local-First"],
+        metrics: {
+          value: "Zero Instalação",
+          label: {
+            pt: "leitura física de tags NFC diretamente no browser",
+            en: "instant physical NFC tag reading directly in browser",
+          },
+        },
+        description: {
+          pt: "Aplicação PWA com integração nativa à API Web NFC para interações físicas instantâneas sem necessidade de download em app stores.",
+          en: "PWA application integrating the native Web NFC API for instant physical interactions with zero store install friction.",
+        },
+        repo: "https://github.com/kazuhirokamim",
+      },
+    ] as ProjectItem[],
   },
-  {
-    year: "2026",
-    title: "Doc2Fill — Extensão Chrome com Zero-Retention",
-    cta: "repo",
-    href: "https://github.com/kazuhirokamim/doc2fill",
+  contact: {
+    subtitle: { pt: "Fale comigo", en: "Get in touch" },
+    title: { pt: "Entre em Contato", en: "Contact Me" },
   },
-  {
-    year: "2026",
-    title: "byte.burger — E-commerce & Delivery Gastronômico",
-    cta: "repo",
-    href: "https://github.com/kazuhirokamim/byte.burger",
+  footer: {
+    rights: { pt: "Todos os direitos reservados.", en: "All Rights Reserved." },
+    madeBy: {
+      pt: "Desenvolvido com precisão por",
+      en: "Engineered with precision by",
+    },
   },
-  {
-    year: "2026",
-    title: "ClickSpot — PWA & NFC Interaction App",
-    cta: "repo",
-    href: "https://github.com/kazuhirokamim",
-  },
-  {
-    year: "2026",
-    title: "Nexus Content Engine — Pipeline Multimídia em Python",
-    cta: "repo",
-    href: "https://github.com/kazuhirokamim",
-  },
-  {
-    year: "2025 - 2026",
-    title: "DPT Company (Vuou) — Gestão Interna & Dashboards de KPIs",
-    cta: "soon",
-  },
-  {
-    year: "2024",
-    title: "Advocacia-Geral da União (AGU) — Aprovado no Concurso de TI",
-    cta: "soon",
-  },
-];
-
-export const NAV = [
-  { label: "Work", href: "#work" },
-  { label: "About", href: "#about" },
-  { label: "Timeline", href: "#timeline" },
-  { label: "Contact", href: "#contact" },
-];
+};
