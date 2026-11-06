@@ -8,6 +8,10 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     assert.equal(SITE.name, "Philip Kazuhiro");
     assert.ok(SITE.email.includes("@"));
     assert.ok(SITE.linkedin.startsWith("https://www.linkedin.com/in/"));
+    assert.equal(
+      SITE.linkedin,
+      "https://www.linkedin.com/in/philip-kazuhiro-k-023225333/"
+    );
     assert.ok(SITE.github.startsWith("https://github.com/"));
     assert.equal(SITE.github, "https://github.com/kazuhirokamim");
 

@@ -23,7 +23,7 @@ export const SITE = {
   email: "kazuhirokamim@gmail.com",
   phone: "+55 (67) 9 8186-1222",
   location: "Campo Grande, MS",
-  linkedin: "https://www.linkedin.com/in/philip-kazuhiro",
+  linkedin: "https://www.linkedin.com/in/philip-kazuhiro-k-023225333/",
   github: "https://github.com/kazuhirokamim",
   cvLink: "#",
 };
