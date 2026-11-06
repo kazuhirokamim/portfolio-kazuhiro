@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { LinkedinIcon } from "./Icons";
+import { GithubIcon, LinkedinIcon } from "./Icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { CONTENT, SITE } from "@/data/site-data";
 
@@ -92,6 +92,21 @@ export function ContactSection() {
             </div>
             <span className="font-sans text-[0.98rem] font-medium text-ink">
               LinkedIn
+            </span>
+          </a>
+
+          {/* GitHub Container */}
+          <a
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-ink hover:scale-105"
+          >
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg">
+              <GithubIcon className="h-4 w-4" />
+            </div>
+            <span className="font-sans text-[0.98rem] font-medium text-ink">
+              GitHub
             </span>
           </a>
 

@@ -9,6 +9,7 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     assert.ok(SITE.email.includes("@"));
     assert.ok(SITE.linkedin.startsWith("https://www.linkedin.com/in/"));
     assert.ok(SITE.github.startsWith("https://github.com/"));
+    assert.equal(SITE.github, "https://github.com/kazuhirokamim");
 
     // Validação de idiomas
     assert.ok(CONTENT.hero.greeting.pt.length > 0);

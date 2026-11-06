@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "motion/react";
 import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
@@ -20,24 +21,22 @@ export function ProfileHero() {
       <CanvasParticles className="opacity-30" count={140} />
 
       <div className="relative mx-auto flex max-w-[1000px] flex-col items-center justify-center gap-10 md:flex-row md:gap-16">
-        {/* Profile Visual (Duda Style Rounded / Circle) */}
+        {/* Profile Visual with Real Portrait (Enquadrado perfeitamente) */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="relative h-[240px] w-[240px] shrink-0 overflow-hidden rounded-[2.5rem] border border-border-subtle bg-paper p-4 shadow-sm md:h-[300px] md:w-[300px]"
+          className="relative h-[260px] w-[260px] shrink-0 overflow-hidden rounded-[2.5rem] border border-border-strong/40 bg-paper p-3 shadow-md md:h-[320px] md:w-[320px]"
         >
-          {/* Internal Graphic Presentation */}
-          <div className="flex h-full w-full flex-col items-center justify-between rounded-[2rem] bg-gradient-to-b from-[#f2f2f4] to-[#e4e4e7] p-6 text-center">
-            <span className="rounded-full bg-ink px-3 py-1 font-mono text-[11px] font-semibold text-paper">
-              Edge &amp; Telemetry
-            </span>
-            <div className="my-auto">
-              <span className="font-dotmatrix text-5xl font-black text-ink">PK</span>
-            </div>
-            <p className="font-mono text-[11px] text-ink-soft">
-              +250k events · zero-retention
-            </p>
+          <div className="relative h-full w-full overflow-hidden rounded-[2rem] bg-ink/5">
+            <Image
+              src="/images/philip-portrait.jpg"
+              alt={SITE.fullName}
+              fill
+              sizes="(min-width: 768px) 320px, 260px"
+              priority
+              className="object-cover object-[center_35%] grayscale contrast-[1.05] transition-transform duration-500 hover:scale-105"
+            />
           </div>
         </motion.div>
 
