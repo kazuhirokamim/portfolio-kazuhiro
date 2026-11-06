@@ -7,19 +7,22 @@ export function CustomCursor() {
   const shouldReduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [cursorState, setCursorState] = useState<"idle" | "hover" | "hero">("idle");
+  const [cursorState, setCursorState] = useState<"idle" | "hover">("idle");
   const [isDown, setIsDown] = useState(false);
 
-  const mouseX = useMotionValue(-200);
-  const mouseY = useMotionValue(-200);
+  const mouseX = useMotionValue(-100);
+  const mouseY = useMotionValue(-100);
 
-  // Subamortecido suave per engenharia reversa
-  const springX = useSpring(mouseX, { stiffness: 140, damping: 20, mass: 0.7 });
-  const springY = useSpring(mouseY, { stiffness: 140, damping: 20, mass: 0.7 });
+  // Fast, responsive spring without heavy inertia
+  const springX = useSpring(mouseX, { stiffness: 450, damping: 32, mass: 0.2 });
+  const springY = useSpring(mouseY, { stiffness: 450, damping: 32, mass: 0.2 });
 
   useEffect(() => {
+    // Only run on fine pointer devices (desktop with mouse)
+    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) {
+      return;
+    }
     setMounted(true);
-    if (!window.matchMedia("(pointer: fine)").matches) return;
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -31,13 +34,11 @@ export function CustomCursor() {
         springY.jump(e.clientY);
       }
 
-      setVisible(true);
+      if (!visible) setVisible(true);
 
       const target = e.target as HTMLElement | null;
       if (target?.closest("a, button, [role=switch], [data-cursor=hover], input, textarea")) {
         setCursorState("hover");
-      } else if (target?.closest("#hero")) {
-        setCursorState("hero");
       } else {
         setCursorState("idle");
       }
@@ -47,10 +48,10 @@ export function CustomCursor() {
     const handlePointerDown = () => setIsDown(true);
     const handlePointerUp = () => setIsDown(false);
 
-    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", handlePointerLeave);
-    window.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointerup", handlePointerUp, { passive: true });
 
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
@@ -58,40 +59,32 @@ export function CustomCursor() {
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
     };
-  }, [mouseX, mouseY, springX, springY, shouldReduceMotion]);
+  }, [mouseX, mouseY, springX, springY, shouldReduceMotion, visible]);
 
   if (!mounted || shouldReduceMotion) return null;
 
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[60] select-none"
+      className="pointer-events-none fixed left-0 top-0 z-[60] select-none transform-gpu"
       style={{ x: springX, y: springY }}
     >
       <motion.div
-        className="-ml-[60px] -mt-[60px] grid h-[120px] w-[120px] place-items-center rounded-full bg-bg/40 border border-ink/10 backdrop-blur-[4px]"
+        className="-ml-4 -mt-4 grid h-8 w-8 place-items-center rounded-full border border-ink/30 bg-ink/5"
         animate={{
-          scale: isDown ? 0.75 : cursorState === "hover" ? 1.45 : cursorState === "hero" ? 1.1 : 0.85,
-          opacity: visible ? 0.95 : 0,
+          scale: isDown ? 0.75 : cursorState === "hover" ? 1.6 : 1,
+          opacity: visible ? 0.85 : 0,
+          borderColor: cursorState === "hover" ? "var(--accent)" : "rgba(28, 26, 23, 0.3)",
+          backgroundColor: cursorState === "hover" ? "rgba(253, 88, 16, 0.1)" : "rgba(28, 26, 23, 0.05)",
         }}
-        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
       >
-        {cursorState === "hero" && (
-          <svg viewBox="0 0 120 120" className="h-full w-full animate-sticker-spin">
-            <defs>
-              <path id="cursor-ring" d="M60 60 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0" />
-            </defs>
-            <text
-              className="fill-ink"
-              fontSize="9"
-              fontWeight="600"
-              letterSpacing="3.2"
-              style={{ textTransform: "uppercase" }}
-            >
-              <textPath href="#cursor-ring">✦ Scroll ✦ Scroll ✦ Scroll ✦ Scroll</textPath>
-            </text>
-          </svg>
-        )}
+        <span
+          className="h-1.5 w-1.5 rounded-full bg-ink transition-colors duration-150"
+          style={{
+            backgroundColor: cursorState === "hover" ? "var(--accent)" : "var(--ink)",
+          }}
+        />
       </motion.div>
     </motion.div>
   );

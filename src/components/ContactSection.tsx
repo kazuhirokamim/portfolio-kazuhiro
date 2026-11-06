@@ -12,20 +12,17 @@ function FloatingCursorSvg({ className = "" }: { className?: string }) {
       aria-hidden="true"
       viewBox="0 0 130 150"
       overflow="visible"
-      className={className}
-      animate={{ x: [0, 5, 0], y: [0, -5, 0] }}
-      transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      className={`${className} drop-shadow-md transform-gpu`}
+      animate={{ x: [0, 4, 0], y: [0, -4, 0] }}
+      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
     >
       <defs>
         <linearGradient id="dudaContactCur" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--cursor-a)" />
           <stop offset="1" stopColor="var(--cursor-b)" />
         </linearGradient>
-        <filter id="dudaCurShadow" x="-20%" y="-20%" width="150%" height="150%">
-          <feDropShadow dx="3" dy="6" stdDeviation="4" floodColor="#000" floodOpacity="0.18" />
-        </filter>
       </defs>
-      <g filter="url(#dudaCurShadow)">
+      <g>
         <path
           d="M14 8 108 62 66 76 90 126 68 136 44 86 14 114Z"
           style={{ fill: "var(--cursor-halo)", stroke: "var(--cursor-halo)" }}

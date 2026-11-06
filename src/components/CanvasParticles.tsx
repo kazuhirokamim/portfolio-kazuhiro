@@ -11,12 +11,11 @@ interface Particle {
   vy: number;
   r: number;
   a: number;
-  ph: number;
 }
 
 export function CanvasParticles({
   className = "",
-  count = 210,
+  count = 32,
 }: {
   className?: string;
   count?: number;
@@ -24,12 +23,18 @@ export function CanvasParticles({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
+    // Only run on desktop fine pointers and without reduced motion
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile = window.innerWidth < 768 || !window.matchMedia("(pointer: fine)").matches;
+
+    if (prefersReducedMotion || isMobile) {
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let width = 0;
     let height = 0;
@@ -39,21 +44,21 @@ export function CanvasParticles({
     let isVisible = true;
     let lastTime = performance.now();
 
+    const actualCount = Math.min(count, 36);
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // DPR clamped to 1 for high efficiency and zero GPU fillrate bottlenecks
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = width;
+      canvas.height = height;
 
-      // Deterministic PRNG seed
-      let seed = 90210 + 7919 * count;
+      let seed = 90210 + 7919 * actualCount;
       const rnd = () => (seed = (16807 * seed) % 0x7fffffff) / 0x7fffffff;
 
-      particles = Array.from({ length: count }, () => {
+      particles = Array.from({ length: actualCount }, () => {
         const angle = rnd() * Math.PI * 2;
-        const speed = 2 + 5 * rnd();
+        const speed = 1.5 + 3 * rnd();
         return {
           x: rnd() * width,
           y: rnd() * height,
@@ -61,18 +66,17 @@ export function CanvasParticles({
           oy: 0,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          r: 1 + 1.4 * rnd(),
-          a: 0.35 + 0.45 * rnd(),
-          ph: rnd() * Math.PI * 2,
+          r: 1 + 1.2 * rnd(),
+          a: 0.25 + 0.35 * rnd(),
         };
       });
     };
 
     const getThemeColor = () => {
-      if (typeof window === "undefined") return "#222222";
+      if (typeof window === "undefined") return "#575249";
       return (
         getComputedStyle(document.documentElement).getPropertyValue("--ink-soft").trim() ||
-        "#222222"
+        "#575249"
       );
     };
 
@@ -86,52 +90,49 @@ export function CanvasParticles({
     });
 
     const loop = (now: number) => {
-      // dt normalization per Claude audit: 60Hz baseline
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      const dt = Math.min((now - lastTime) / 1000, 0.04);
       lastTime = now;
 
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = fillColor;
 
-      const friction = Math.pow(0.94, dt * 60);
+      const friction = Math.pow(0.92, dt * 60);
       const lerpFactor = 1 - Math.pow(1 - 0.12, dt * 60);
 
       for (const p of particles) {
-        if (!prefersReducedMotion) {
-          p.x += p.vx * dt * 4;
-          p.y += p.vy * dt * 4;
+        p.x += p.vx * dt * 3;
+        p.y += p.vy * dt * 3;
 
-          // Boundary wrap
-          if (p.x < -4) p.x = width + 4;
-          else if (p.x > width + 4) p.x = -4;
-          if (p.y < -4) p.y = height + 4;
-          else if (p.y > height + 4) p.y = -4;
+        // Boundary wrap
+        if (p.x < -4) p.x = width + 4;
+        else if (p.x > width + 4) p.x = -4;
+        if (p.y < -4) p.y = height + 4;
+        else if (p.y > height + 4) p.y = -4;
 
-          // Mouse repulsion (130px radius)
-          const dx = p.x + p.ox - mouse.x;
-          const dy = p.y + p.oy - mouse.y;
-          const dist = Math.hypot(dx, dy);
+        // Mouse repulsion (110px radius)
+        const dx = p.x + p.ox - mouse.x;
+        const dy = p.y + p.oy - mouse.y;
+        const distSq = dx * dx + dy * dy;
 
-          if (dist < 130 && dist > 0.01) {
-            const force = (1 - dist / 130) * 65;
-            p.ox += ((dx / dist) * force - p.ox) * lerpFactor;
-            p.oy += ((dy / dist) * force - p.oy) * lerpFactor;
-          } else {
-            p.ox *= friction;
-            p.oy *= friction;
-          }
+        if (distSq < 12100 && distSq > 0.01) {
+          const dist = Math.sqrt(distSq);
+          const force = (1 - dist / 110) * 55;
+          p.ox += ((dx / dist) * force - p.ox) * lerpFactor;
+          p.oy += ((dy / dist) * force - p.oy) * lerpFactor;
+        } else {
+          p.ox *= friction;
+          p.oy *= friction;
         }
 
-        const wave = prefersReducedMotion ? 0 : 2 * Math.sin(now / 1400 + p.ph);
         ctx.globalAlpha = p.a;
         ctx.beginPath();
-        ctx.arc(p.x + p.ox + wave, p.y + p.oy + 0.6 * wave, p.r, 0, Math.PI * 2);
+        ctx.arc(p.x + p.ox, p.y + p.oy, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.globalAlpha = 1;
 
-      if (!prefersReducedMotion && isVisible && document.visibilityState === "visible") {
+      if (isVisible && document.visibilityState === "visible") {
         animId = requestAnimationFrame(loop);
       }
     };
@@ -152,13 +153,12 @@ export function CanvasParticles({
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
-      if (prefersReducedMotion) requestAnimationFrame(loop);
     });
     resizeObserver.observe(canvas);
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
-      if (isVisible && !prefersReducedMotion && document.visibilityState === "visible") {
+      if (isVisible && document.visibilityState === "visible") {
         lastTime = performance.now();
         cancelAnimationFrame(animId);
         animId = requestAnimationFrame(loop);
@@ -167,7 +167,7 @@ export function CanvasParticles({
     intersectionObserver.observe(canvas);
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && isVisible && !prefersReducedMotion) {
+      if (document.visibilityState === "visible" && isVisible) {
         lastTime = performance.now();
         cancelAnimationFrame(animId);
         animId = requestAnimationFrame(loop);
@@ -175,7 +175,7 @@ export function CanvasParticles({
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", handlePointerLeave);
 
     return () => {

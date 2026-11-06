@@ -137,3 +137,9 @@ body {
   transform: translateY(-4px);
   box-shadow: 0 16px 36px rgba(43, 40, 38, 0.08);
 }
+
+/* Performance & Rendering Acceleration (Zero Jank on all devices) */
+section:not(#profile) {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 650px;
+}

@@ -17,8 +17,8 @@ export function ProfileHero() {
       id="profile"
       className="relative flex min-h-[82vh] items-center justify-center overflow-hidden px-6 py-16 md:py-24"
     >
-      {/* Subtle particle canvas from Rodrigo Scharp, calibrated for light mode */}
-      <CanvasParticles className="opacity-30" count={140} />
+      {/* Subtle particle canvas from Rodrigo Scharp, lightweight count */}
+      <CanvasParticles className="opacity-25" count={36} />
 
       <div className="relative mx-auto flex max-w-[1000px] flex-col items-center justify-center gap-10 md:flex-row md:gap-16">
         {/* Profile Visual with Real Portrait (Enquadrado em retangulo editorial com ombros visíveis) */}
@@ -42,22 +42,6 @@ export function ProfileHero() {
 
         {/* Text Presentation (Duda Style Centered / Left) */}
         <div className="text-center md:text-left">
-          {/* Status Badge with Ping Dot (Identidade & Disponibilidade) */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-3 inline-flex items-center gap-2 rounded-full border border-border-strong/50 bg-paper/90 px-3.5 py-1 text-xs shadow-xs"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-80" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-            </span>
-            <span className="font-mono text-[11.5px] font-semibold text-ink">
-              {language === "pt" ? "Disponível para novos projetos" : "Available for new projects"}
-            </span>
-          </motion.div>
-
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}

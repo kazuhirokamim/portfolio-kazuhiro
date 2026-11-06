@@ -47,14 +47,10 @@ export function ExperienceSection() {
                 {group.skills.map((skill, skillIdx) => (
                   <motion.div
                     key={skillIdx}
-                    drag
-                    dragSnapToOrigin
-                    dragConstraints={containerRef}
-                    dragElastic={0.35}
-                    dragTransition={{ bounceStiffness: 400, bounceDamping: 18 }}
-                    whileDrag={{ scale: 1.05, zIndex: 20, cursor: "grabbing" }}
-                    whileHover={{ x: 4 }}
-                    className="flex cursor-grab select-none items-start gap-3 rounded-xl border border-border-subtle/70 bg-bg p-2.5 transition-colors hover:border-accent/40"
+                    whileHover={{ x: 5, scale: 1.01 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ duration: 0.15, ease: "easeOut" }}
+                    className="flex select-none items-start gap-3 rounded-xl border border-border-subtle/70 bg-bg p-2.5 transition-colors hover:border-accent/40 transform-gpu cursor-default"
                   >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                     <div>
