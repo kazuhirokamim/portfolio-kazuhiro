@@ -15,6 +15,9 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     assert.ok(SITE.github.startsWith("https://github.com/"));
     assert.equal(SITE.github, "https://github.com/kazuhirokamim");
 
+    // Validação de privacidade / LGPD (telefone não exposto)
+    assert.equal("phone" in SITE, false, "Telefone não deve estar exposto no objeto público SITE");
+
     // Validação de idiomas
     assert.ok(CONTENT.hero.greeting.pt.length > 0);
     assert.ok(CONTENT.hero.greeting.en.length > 0);

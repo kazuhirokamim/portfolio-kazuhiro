@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { CONTENT, SITE } from "@/data/site-data";
@@ -111,15 +111,11 @@ export function ContactSection() {
           <FloatingCursorSvg className="pointer-events-none absolute -right-6 -top-6 hidden h-16 w-14 md:block" />
         </motion.div>
 
-        {/* Additional Location & Phone Details */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-[13px] font-mono text-ink-soft">
+        {/* Location Details */}
+        <div className="mt-8 flex items-center justify-center text-[13px] font-mono text-ink-soft">
           <span className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4" />
             {SITE.location}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Phone className="h-4 w-4" />
-            {SITE.phone}
           </span>
         </div>
       </div>
