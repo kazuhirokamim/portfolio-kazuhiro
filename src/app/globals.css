@@ -1,26 +1,92 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fffcf3;
+  --ink: #030309;
+  --ink-soft: #222222;
+  --paper: #fcfaf8;
+  --accent: #fd601a;
+  --accent-2: #9342fc;
+  --success: #3cb04c;
+  --border-subtle: rgba(3, 3, 9, 0.1);
+  --cursor-a: #3a3a40;
+  --cursor-b: #030309;
+  --cursor-halo: #f4f4f4;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-theme="dark"] {
+  --bg: #09090d;
+  --ink: #f5f5f7;
+  --ink-soft: #a1a1aa;
+  --paper: #141419;
+  --accent: #ff7536;
+  --accent-2: #a855f7;
+  --success: #4ade80;
+  --border-subtle: rgba(245, 245, 247, 0.12);
+  --cursor-a: #71717a;
+  --cursor-b: #ffffff;
+  --cursor-halo: #1f1f23;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-success: var(--success);
+
+  --font-sans: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-archivo), sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-space-mono), monospace;
+  --font-dotmatrix: var(--font-doto), monospace;
+}
+
+@keyframes sticker-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
+@keyframes marquee-x {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-sticker-spin {
+  animation: sticker-spin 10s linear infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-x 36s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: #ffffff;
 }
