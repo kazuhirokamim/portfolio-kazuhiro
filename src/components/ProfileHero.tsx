@@ -42,6 +42,22 @@ export function ProfileHero() {
 
         {/* Text Presentation (Duda Style Centered / Left) */}
         <div className="text-center md:text-left">
+          {/* Status Badge with Ping Dot (Identidade & Disponibilidade) */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mb-3 inline-flex items-center gap-2 rounded-full border border-border-strong/50 bg-paper/90 px-3.5 py-1 text-xs shadow-xs"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-80" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+            </span>
+            <span className="font-mono text-[11.5px] font-semibold text-ink">
+              {language === "pt" ? "Disponível para novos projetos" : "Available for new projects"}
+            </span>
+          </motion.div>
+
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}

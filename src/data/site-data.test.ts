@@ -69,5 +69,6 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
 
     // Validação de caminhos de assets e avatar
     assert.ok(typeof SITE.fullName === "string" && SITE.fullName.length > 0);
+    assert.ok(SITE.name === "Philip Kazuhiro");
   });
 });

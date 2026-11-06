@@ -54,9 +54,9 @@ export function ExperienceSection() {
                     dragTransition={{ bounceStiffness: 400, bounceDamping: 18 }}
                     whileDrag={{ scale: 1.05, zIndex: 20, cursor: "grabbing" }}
                     whileHover={{ x: 4 }}
-                    className="flex cursor-grab select-none items-start gap-3 rounded-xl border border-border-subtle/60 bg-bg p-2.5 transition-colors hover:border-ink/20"
+                    className="flex cursor-grab select-none items-start gap-3 rounded-xl border border-border-subtle/70 bg-bg p-2.5 transition-colors hover:border-accent/40"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                     <div>
                       <p className="font-sans text-[0.95rem] font-semibold leading-tight text-ink">
                         {skill.name}

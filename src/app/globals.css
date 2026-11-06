@@ -1,39 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta "Meio Bege Acinzentado" da IDE Antigravity / Warm Gray Canvas */
-  --bg: #f4f1ea;
-  --paper: #e9e5dc;
-  --paper-elevated: #fcfbf9;
-  --ink: #211f1d;
-  --ink-soft: #615d57;
-  --border-subtle: #ded8cb;
-  --border-strong: #c2baa9;
-  --btn-primary: #282523;
-  --accent: #fd601a;
-  --accent-2: #3a3734;
-  --success: #2e8b57;
-  --cursor-a: #615d57;
-  --cursor-b: #211f1d;
-  --cursor-halo: #ded8cb;
+  /* Paleta "Meio Bege Acinzentado" da IDE Antigravity (Intensidade Calibrada) */
+  --bg: #ece6dc;
+  --paper: #ded6c9;
+  --paper-elevated: #f6f2ea;
+  --ink: #1c1a17;
+  --ink-soft: #575249;
+  --border-subtle: #cec3b0;
+  --border-strong: #b2a48e;
+  --btn-primary: #22201d;
+  --accent: #fd5810;
+  --accent-2: #38342f;
+  --success: #1b873f;
+  --cursor-a: #fd5810;
+  --cursor-b: #e04604;
+  --cursor-halo: #cec3b0;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #151413;
-  --paper: #1f1e1c;
-  --paper-elevated: #282724;
-  --ink: #ede9e1;
-  --ink-soft: #a8a49c;
-  --border-subtle: #2e2c29;
-  --border-strong: #45423d;
-  --btn-primary: #ede9e1;
-  --accent: #ff7536;
-  --accent-2: #e4e0d7;
-  --success: #4ade80;
-  --cursor-a: #a8a49c;
+  --bg: #141311;
+  --paper: #1e1d1a;
+  --paper-elevated: #282622;
+  --ink: #eee9e0;
+  --ink-soft: #a8a296;
+  --border-subtle: #2d2b26;
+  --border-strong: #454139;
+  --btn-primary: #eee9e0;
+  --accent: #ff6a26;
+  --accent-2: #e4ded3;
+  --success: #34d399;
+  --cursor-a: #ff6a26;
   --cursor-b: #ffffff;
-  --cursor-halo: #2e2c29;
+  --cursor-halo: #2d2b26;
   color-scheme: dark;
 }
 

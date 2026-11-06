@@ -70,9 +70,9 @@ export function ContactSection() {
           {/* Email Container */}
           <a
             href={`mailto:${SITE.email}`}
-            className="flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-ink hover:scale-105"
+            className="group flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-accent hover:scale-105 hover:shadow-xs"
           >
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg transition-colors group-hover:bg-accent">
               <Mail className="h-4 w-4" />
             </div>
             <span className="font-sans text-[0.98rem] font-medium text-ink">
@@ -85,9 +85,9 @@ export function ContactSection() {
             href={SITE.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-ink hover:scale-105"
+            className="group flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-accent hover:scale-105 hover:shadow-xs"
           >
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg transition-colors group-hover:bg-accent">
               <LinkedinIcon className="h-4 w-4" />
             </div>
             <span className="font-sans text-[0.98rem] font-medium text-ink">
@@ -100,9 +100,9 @@ export function ContactSection() {
             href={SITE.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-ink hover:scale-105"
+            className="group flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-accent hover:scale-105 hover:shadow-xs"
           >
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg transition-colors group-hover:bg-accent">
               <GithubIcon className="h-4 w-4" />
             </div>
             <span className="font-sans text-[0.98rem] font-medium text-ink">

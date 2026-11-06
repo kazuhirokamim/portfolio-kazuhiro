@@ -57,7 +57,7 @@ export function Header() {
             type="button"
             onClick={toggleLanguage}
             aria-label="Alternar idioma / Switch language"
-            className="inline-flex items-center justify-center rounded-full border border-ink bg-ink px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-bg transition-all hover:bg-transparent hover:text-ink"
+            className="inline-flex items-center justify-center rounded-full border border-ink bg-ink px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-bg transition-all hover:border-accent hover:bg-accent hover:text-white"
           >
             {language === "pt" ? "EN" : "PT"}
           </button>

@@ -36,7 +36,7 @@ export function ProjectsSection() {
                 delay: 0.1 * idx,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="card-duda flex flex-col justify-between p-7 md:p-8"
+              className="card-duda group flex flex-col justify-between p-7 md:p-8 hover:border-accent/40"
             >
               <div>
                 {/* Category & Badge */}
@@ -44,7 +44,7 @@ export function ProjectsSection() {
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
                     {item.category[language]}
                   </span>
-                  <span className="rounded-full bg-ink/5 px-3 py-1 font-mono text-[11px] font-semibold text-ink">
+                  <span className="rounded-full border border-border-strong/40 bg-paper-elevated px-3 py-1 font-mono text-[11px] font-semibold text-ink">
                     {item.badge}
                   </span>
                 </div>
@@ -55,8 +55,8 @@ export function ProjectsSection() {
                 </h3>
 
                 {/* Metrics Highlight HUD */}
-                <div className="mt-4 rounded-xl border border-border-subtle bg-bg p-3.5">
-                  <p className="font-sans text-lg font-bold text-ink">
+                <div className="mt-4 rounded-xl border border-border-subtle bg-bg p-3.5 transition-colors group-hover:border-accent/30">
+                  <p className="font-sans text-xl font-extrabold text-accent">
                     {item.metrics.value}
                   </p>
                   <p className="font-sans text-[12px] text-ink-soft">

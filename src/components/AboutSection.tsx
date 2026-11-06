@@ -32,7 +32,7 @@ export function AboutSection() {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="card-duda flex flex-col items-center p-8 text-center"
           >
-            <div className="grid h-12 w-12 place-items-center rounded-full bg-ink/5 text-ink">
+            <div className="grid h-12 w-12 place-items-center rounded-full border border-accent/20 bg-accent/10 text-accent">
               <Briefcase className="h-6 w-6" />
             </div>
             <h3 className="mt-4 font-sans text-xl font-bold text-ink">
@@ -54,7 +54,7 @@ export function AboutSection() {
             transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="card-duda flex flex-col items-center p-8 text-center"
           >
-            <div className="grid h-12 w-12 place-items-center rounded-full bg-ink/5 text-ink">
+            <div className="grid h-12 w-12 place-items-center rounded-full border border-accent/20 bg-accent/10 text-accent">
               <GraduationCap className="h-6 w-6" />
             </div>
             <h3 className="mt-4 font-sans text-xl font-bold text-ink">
