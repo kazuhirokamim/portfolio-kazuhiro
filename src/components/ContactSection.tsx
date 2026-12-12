@@ -29,7 +29,7 @@ export function ContactSection() {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="relative mx-auto mt-10 flex flex-wrap items-center justify-center gap-6 rounded-[2.2rem] border border-border-strong/70 bg-paper p-6 md:p-8"
         >
-          {/* Email Container (só renderiza com NEXT_PUBLIC_CONTACT_EMAIL definida) */}
+          {/* Email Container (só renderiza com NEXT_PUBLIC_CONTACT_EMAIL válida; trim e formato em site.ts) */}
           {SITE.email && (
             <a
               href={`mailto:${SITE.email}`}

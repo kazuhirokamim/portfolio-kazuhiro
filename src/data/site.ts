@@ -1,10 +1,19 @@
 // Dados leves (links, navegação, rodapé): Header e Footer importam só daqui, sem puxar projetos/experiência.
 
+// Formato mínimo: algo@algo.algo, sem espaços. Não confirma que a caixa de entrada existe.
+const CONTACT_EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Remove espaços das pontas e devolve "" quando o valor não tem formato de e-mail. */
+export function normalizeContactEmail(raw: string | undefined): string {
+  const value = (raw ?? "").trim();
+  return CONTACT_EMAIL_FORMAT.test(value) ? value : "";
+}
+
 export const SITE = {
   name: "Philip Kazuhiro",
   fullName: "Philip Kazuhiro Kamimura",
-  // Vem de NEXT_PUBLIC_CONTACT_EMAIL (ver README). Vazio = e-mail oculto no site.
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
+  // Vem de NEXT_PUBLIC_CONTACT_EMAIL (ver README), já normalizado. Vazio ou inválido = e-mail oculto no site.
+  email: normalizeContactEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
   location: "Campo Grande, MS",
   linkedin: "https://www.linkedin.com/in/philip-kazuhiro/",
   github: "https://github.com/kazuhirokamim",

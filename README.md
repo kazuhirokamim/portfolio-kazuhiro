@@ -46,7 +46,8 @@ npm test                             # todos os testes (node --test "src/**/*.te
 
 Testes (`node:test`, ao lado do código):
 
-- `src/data/site-data.test.ts`: integridade de dados, idiomas, assets, links e PDFs dos CVs (inclui os streams comprimidos).
+- `src/data/site-data.test.ts`: integridade de dados, idiomas, assets, links e PDFs dos CVs (inclui os streams comprimidos; o texto real dos PDFs é extraído com `pdfjs-dist`).
+- `src/data/contact-email.test.ts`: e-mail de contato vindo de `NEXT_PUBLIC_CONTACT_EMAIL` (espaços removidos; valor sem formato de e-mail ou só espaços vira vazio e o bloco não renderiza) e ausência de e-mail literal no código-fonte.
 - `src/context/language-store.test.ts`: resolução do idioma (storage, memória, navegador) e falha de gravação.
 - `src/components/cursor-logic.test.ts`: quando o cursor personalizado fica ativo e o estado dele por elemento.
 - `src/components/CaseStudyView.test.ts` e `src/components/source-invariants.test.ts`: invariantes do código-fonte (links de volta, provider único, sem código morto).

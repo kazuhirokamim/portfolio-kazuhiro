@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { normalizeContactEmail } from "./site.ts";
 
 const SRC_DIR = join(import.meta.dirname, "..");
 const SITE_URL = pathToFileURL(join(import.meta.dirname, "site.ts")).href;
@@ -63,5 +64,26 @@ describe("E-mail de contato fora do código-fonte", () => {
     assert.ok(guard >= 0, "ContactSection precisa esconder o e-mail quando SITE.email está vazio");
     assert.ok(mailto > guard, "mailto: não pode existir fora do bloco condicional");
     assert.equal(src.split("mailto:").length - 1, 1, "esperava um único mailto:");
+  });
+});
+
+describe("Normalização do e-mail de contato (trim + formato)", () => {
+  test("Cenário 5 (Edge Case): só espaços vira vazio e o bloco não renderiza", () => {
+    assert.equal(normalizeContactEmail("   "), "");
+    assert.equal(readSiteEmail("   "), "");
+  });
+
+  test("Cenário 6 (Happy Path): espaços nas pontas são removidos", () => {
+    assert.equal(normalizeContactEmail("  contato@example.com  "), "contato@example.com");
+    assert.equal(readSiteEmail("  contato@example.com  "), "contato@example.com");
+  });
+
+  test("Cenário 7 (Error Path): valor sem formato de e-mail vira vazio", () => {
+    assert.equal(normalizeContactEmail("not-an-email"), "");
+    assert.equal(readSiteEmail("not-an-email"), "");
+  });
+
+  test("Cenário 8 (Edge Case): valor ausente continua vazio", () => {
+    assert.equal(normalizeContactEmail(undefined), "");
   });
 });
