@@ -20,6 +20,23 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Conteúdo e estrutura
+
+A decisão de estrutura está em [`docs/adr/ADR-001-estrutura-conteudo.md`](docs/adr/ADR-001-estrutura-conteudo.md).
+
+- **Textos, projetos e experiência:** `src/data/*.ts`. Cada texto tem os campos `pt` e `en` no mesmo objeto.
+- **Estudo de caso:** rota `/case/motor-comercial`, com dados em `src/data/case-study-data.ts`.
+- **Imagens de prévia:** `public/projects/`. Mantenha os JPEGs abaixo de 400 KB.
+- **CVs:** `public/cv/CV_<nome>_PT.pdf` e `public/cv/CV_<nome>_EN.pdf`. O site escolhe o arquivo pelo idioma ativo, definido em `src/data/site-data.ts`.
+
+Comandos:
+
+```bash
+npm run dev                          # servidor local em http://localhost:3000
+npm run build                        # build de produção
+node --test src/data/site-data.test.ts   # integridade de dados, idiomas e assets
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
