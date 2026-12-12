@@ -73,7 +73,8 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
   // 1. Caminho Feliz (Happy Path)
   test("Cenário 1 (Happy Path): SITE e CONTENT possuem dados e metadados bilíngues completos", () => {
     assert.equal(SITE.name, "Philip Kazuhiro");
-    assert.ok(SITE.email.includes("@"));
+    // E-mail vem do ambiente (NEXT_PUBLIC_CONTACT_EMAIL): vazio é válido; preenchido precisa ser um e-mail.
+    assert.ok(SITE.email === "" || SITE.email.includes("@"));
     assert.ok(SITE.linkedin.startsWith("https://www.linkedin.com/in/"));
     assert.equal(SITE.linkedin, "https://www.linkedin.com/in/philip-kazuhiro/");
     assert.ok(!allText(PUBLIC_DATA).includes("philip-kazuhiro-k-"), "URL antiga do LinkedIn não pode permanecer");
@@ -197,8 +198,9 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     const hrefs = (id: string) => byId[id].links.map((l) => l.href);
 
     assert.ok(hrefs("fitgesty").includes("https://github.com/kazuhirokamim/FitGesty"));
-    assert.ok(byId.fitgesty.note?.pt.includes("v1 pública"));
-    assert.ok(byId.fitgesty.note?.en.includes("v1 is public"));
+    assert.ok(byId.fitgesty.note?.pt.includes("v2 publicada no GitHub"));
+    assert.ok(byId.fitgesty.note?.en.includes("v2 published on GitHub"));
+    assert.equal(byId.fitgesty.metrics[0].value, "705");
 
     assert.ok(hrefs("neoindustria").includes("https://github.com/kazuhirokamim/neoindustria-totem-cruzr-v2"));
     assert.ok(allText(byId.neoindustria).includes("Android 5.1"));

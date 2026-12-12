@@ -3,7 +3,8 @@
 export const SITE = {
   name: "Philip Kazuhiro",
   fullName: "Philip Kazuhiro Kamimura",
-  email: "kazuhirokamim@gmail.com",
+  // Vem de NEXT_PUBLIC_CONTACT_EMAIL (ver README). Vazio = e-mail oculto no site.
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   location: "Campo Grande, MS",
   linkedin: "https://www.linkedin.com/in/philip-kazuhiro/",
   github: "https://github.com/kazuhirokamim",

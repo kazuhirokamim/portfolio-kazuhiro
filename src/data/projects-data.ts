@@ -17,7 +17,7 @@ export const PROJECTS = {
       tags: ["Node.js", "JavaScript", "PostgreSQL / Supabase (RLS)", "JWT", "REST APIs"],
       metrics: [
         {
-          value: "436",
+          value: "705",
           label: {
             pt: "testes automatizados na v2",
             en: "automated tests in v2",
@@ -42,8 +42,8 @@ export const PROJECTS = {
         },
       ],
       note: {
-        pt: "v1 pública; v2 (biometria WebAuthn e acessibilidade WCAG 2.1 AA) em fase final de release.",
-        en: "v1 is public; v2 (WebAuthn biometrics and WCAG 2.1 AA accessibility) is in final release.",
+        pt: "v2 publicada no GitHub: biometria WebAuthn, acessibilidade WCAG 2.1 AA e 705 testes automatizados.",
+        en: "v2 published on GitHub: WebAuthn biometrics, WCAG 2.1 AA accessibility, and 705 automated tests.",
       },
       image: {
         src: "/projects/fitgesty.jpg",

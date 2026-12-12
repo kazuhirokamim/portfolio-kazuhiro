@@ -29,6 +29,13 @@ A decisão de estrutura está em [`docs/adr/ADR-001-estrutura-conteudo.md`](docs
 - **Imagens de prévia:** `public/projects/`. Mantenha os JPEGs abaixo de 400 KB.
 - **CVs:** `public/cv/CV_<nome>_PT.pdf` e `public/cv/CV_<nome>_EN.pdf`. O site escolhe o arquivo pelo idioma ativo, definido em `src/data/site-data.ts`.
 
+## Variáveis de ambiente
+
+- **`NEXT_PUBLIC_CONTACT_EMAIL`:** e-mail exibido na seção de contato e usado no `mailto:`. Ele não fica no código-fonte: `src/data/site.ts` lê a variável. Se estiver vazia ou ausente, o bloco de e-mail não aparece na página (LinkedIn e GitHub continuam).
+- Para desenvolvimento local, copie `.env.example` para `.env.local` e preencha o valor. `.env.local` é ignorado pelo git.
+- Em produção (Netlify), defina a mesma variável no painel do site antes do deploy. Sem ela, o e-mail não é exibido.
+- A variável tem prefixo `NEXT_PUBLIC_`, então o valor vai para o navegador. Use só um endereço que você aceita tornar público.
+
 Comandos:
 
 ```bash

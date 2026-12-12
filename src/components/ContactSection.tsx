@@ -29,18 +29,20 @@ export function ContactSection() {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="relative mx-auto mt-10 flex flex-wrap items-center justify-center gap-6 rounded-[2.2rem] border border-border-strong/70 bg-paper p-6 md:p-8"
         >
-          {/* Email Container */}
-          <a
-            href={`mailto:${SITE.email}`}
-            className="group flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-accent hover:scale-105 hover:shadow-xs"
-          >
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg transition-colors group-hover:bg-accent">
-              <Mail className="h-4 w-4" />
-            </div>
-            <span className="font-sans text-[0.98rem] font-medium text-ink">
-              {SITE.email}
-            </span>
-          </a>
+          {/* Email Container (só renderiza com NEXT_PUBLIC_CONTACT_EMAIL definida) */}
+          {SITE.email && (
+            <a
+              href={`mailto:${SITE.email}`}
+              className="group flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-accent hover:scale-105 hover:shadow-xs"
+            >
+              <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg transition-colors group-hover:bg-accent">
+                <Mail className="h-4 w-4" />
+              </div>
+              <span className="font-sans text-[0.98rem] font-medium text-ink">
+                {SITE.email}
+              </span>
+            </a>
+          )}
 
           {/* LinkedIn Container */}
           <a
