@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { CONTENT, SITE } from "@/data/site-data";
+import { NAV, SITE } from "@/data/site";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 export function Header() {
   const { language, toggleLanguage } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const nav = CONTENT.nav;
+  const nav = NAV;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border-subtle/80 bg-bg/85 backdrop-blur-md transition-colors">
@@ -25,25 +25,25 @@ export function Header() {
         {/* Desktop Navigation Links */}
         <nav className="hidden items-center gap-8 md:flex">
           <Link
-            href="#about"
+            href="/#about"
             className="text-[1.05rem] font-medium text-ink-soft transition-colors hover:text-ink"
           >
             {nav.about[language]}
           </Link>
           <Link
-            href="#experience"
+            href="/#experience"
             className="text-[1.05rem] font-medium text-ink-soft transition-colors hover:text-ink"
           >
             {nav.experience[language]}
           </Link>
           <Link
-            href="#projects"
+            href="/#projects"
             className="text-[1.05rem] font-medium text-ink-soft transition-colors hover:text-ink"
           >
             {nav.projects[language]}
           </Link>
           <Link
-            href="#contact"
+            href="/#contact"
             className="text-[1.05rem] font-medium text-ink-soft transition-colors hover:text-ink"
           >
             {nav.contact[language]}
@@ -57,7 +57,7 @@ export function Header() {
             type="button"
             onClick={toggleLanguage}
             aria-label="Alternar idioma / Switch language"
-            className="inline-flex items-center justify-center rounded-full border border-ink bg-ink px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-bg transition-all hover:border-accent hover:bg-accent hover:text-white"
+            className="inline-flex items-center justify-center rounded-full border border-ink bg-ink px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-bg transition-all hover:border-accent hover:bg-accent hover:text-white"
           >
             {language === "pt" ? "EN" : "PT"}
           </button>
@@ -96,28 +96,28 @@ export function Header() {
       {mobileOpen && (
         <nav className="flex flex-col gap-4 border-t border-border-subtle bg-bg px-6 py-5 md:hidden">
           <Link
-            href="#about"
+            href="/#about"
             onClick={() => setMobileOpen(false)}
             className="text-lg font-medium text-ink"
           >
             {nav.about[language]}
           </Link>
           <Link
-            href="#experience"
+            href="/#experience"
             onClick={() => setMobileOpen(false)}
             className="text-lg font-medium text-ink"
           >
             {nav.experience[language]}
           </Link>
           <Link
-            href="#projects"
+            href="/#projects"
             onClick={() => setMobileOpen(false)}
             className="text-lg font-medium text-ink"
           >
             {nav.projects[language]}
           </Link>
           <Link
-            href="#contact"
+            href="/#contact"
             onClick={() => setMobileOpen(false)}
             className="text-lg font-medium text-ink"
           >

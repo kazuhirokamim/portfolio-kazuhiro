@@ -6,41 +6,6 @@ import { GithubIcon, LinkedinIcon } from "./Icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { CONTENT, SITE } from "@/data/site-data";
 
-function FloatingCursorSvg({ className = "" }: { className?: string }) {
-  return (
-    <motion.svg
-      aria-hidden="true"
-      viewBox="0 0 130 150"
-      overflow="visible"
-      className={`${className} drop-shadow-md transform-gpu`}
-      animate={{ x: [0, 4, 0], y: [0, -4, 0] }}
-      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-    >
-      <defs>
-        <linearGradient id="dudaContactCur" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--cursor-a)" />
-          <stop offset="1" stopColor="var(--cursor-b)" />
-        </linearGradient>
-      </defs>
-      <g>
-        <path
-          d="M14 8 108 62 66 76 90 126 68 136 44 86 14 114Z"
-          style={{ fill: "var(--cursor-halo)", stroke: "var(--cursor-halo)" }}
-          strokeWidth="12"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M14 8 108 62 66 76 90 126 68 136 44 86 14 114Z"
-          fill="url(#dudaContactCur)"
-          stroke="url(#dudaContactCur)"
-          strokeWidth="3.5"
-          strokeLinejoin="round"
-        />
-      </g>
-    </motion.svg>
-  );
-}
-
 export function ContactSection() {
   const { language } = useLanguage();
   const contact = CONTENT.contact;
@@ -56,7 +21,7 @@ export function ContactSection() {
           {contact.title[language]}
         </h2>
 
-        {/* Central Contact Rounded Box (Duda Style + Rodrigo Cursor) */}
+        {/* Central Contact Rounded Box (Duda Style) */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -64,18 +29,20 @@ export function ContactSection() {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="relative mx-auto mt-10 flex flex-wrap items-center justify-center gap-6 rounded-[2.2rem] border border-border-strong/70 bg-paper p-6 md:p-8"
         >
-          {/* Email Container */}
-          <a
-            href={`mailto:${SITE.email}`}
-            className="group flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-accent hover:scale-105 hover:shadow-xs"
-          >
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg transition-colors group-hover:bg-accent">
-              <Mail className="h-4 w-4" />
-            </div>
-            <span className="font-sans text-[0.98rem] font-medium text-ink">
-              {SITE.email}
-            </span>
-          </a>
+          {/* Email Container (só renderiza com NEXT_PUBLIC_CONTACT_EMAIL válida; trim e formato em site.ts) */}
+          {SITE.email && (
+            <a
+              href={`mailto:${SITE.email}`}
+              className="group flex items-center gap-3 rounded-full border border-border-subtle bg-bg px-5 py-3 transition-all hover:border-accent hover:scale-105 hover:shadow-xs"
+            >
+              <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-bg transition-colors group-hover:bg-accent">
+                <Mail className="h-4 w-4" />
+              </div>
+              <span className="font-sans text-[0.98rem] font-medium text-ink">
+                {SITE.email}
+              </span>
+            </a>
+          )}
 
           {/* LinkedIn Container */}
           <a
@@ -107,12 +74,10 @@ export function ContactSection() {
             </span>
           </a>
 
-          {/* Subtle floating 3D cursor from Rodrigo Scharp */}
-          <FloatingCursorSvg className="pointer-events-none absolute -right-6 -top-6 hidden h-16 w-14 md:block" />
         </motion.div>
 
         {/* Location Details */}
-        <div className="mt-8 flex items-center justify-center text-[13px] font-mono text-ink-soft">
+        <div className="mt-8 flex items-center justify-center text-[13px] text-ink-soft">
           <span className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4" />
             {SITE.location}

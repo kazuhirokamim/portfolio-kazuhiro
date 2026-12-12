@@ -3,28 +3,28 @@
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { CONTENT, SITE } from "@/data/site-data";
+import { FOOTER, NAV, SITE } from "@/data/site";
 
 export function Footer() {
   const { language } = useLanguage();
-  const nav = CONTENT.nav;
-  const footer = CONTENT.footer;
+  const nav = NAV;
+  const footer = FOOTER;
 
   return (
     <footer className="border-t border-border-subtle bg-paper/60 px-6 py-12 transition-colors">
       <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
         {/* Navigation Links */}
         <nav className="flex flex-wrap items-center justify-center gap-6 font-sans text-sm font-medium text-ink-soft">
-          <Link href="#about" className="transition-colors hover:text-ink">
+          <Link href="/#about" className="transition-colors hover:text-ink">
             {nav.about[language]}
           </Link>
-          <Link href="#experience" className="transition-colors hover:text-ink">
+          <Link href="/#experience" className="transition-colors hover:text-ink">
             {nav.experience[language]}
           </Link>
-          <Link href="#projects" className="transition-colors hover:text-ink">
+          <Link href="/#projects" className="transition-colors hover:text-ink">
             {nav.projects[language]}
           </Link>
-          <Link href="#contact" className="transition-colors hover:text-ink">
+          <Link href="/#contact" className="transition-colors hover:text-ink">
             {nav.contact[language]}
           </Link>
         </nav>

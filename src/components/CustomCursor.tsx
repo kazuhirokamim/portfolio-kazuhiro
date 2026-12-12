@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import { createCursorTracker, isCursorEnabled, type CursorMode } from "./cursor-logic";
+import { useMediaQuery } from "./useMediaQuery";
 
 export function CustomCursor() {
-  const shouldReduceMotion = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [cursorState, setCursorState] = useState<"idle" | "hover">("idle");
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  // Só em dispositivos com ponteiro fino (mouse); false no servidor e na hidratação.
+  const finePointer = useMediaQuery("(pointer: fine)");
+  const enabled = isCursorEnabled({ reducedMotion, finePointer });
+
+  const [mode, setMode] = useState<CursorMode>("hidden");
   const [isDown, setIsDown] = useState(false);
 
   const mouseX = useMotionValue(-100);
@@ -18,34 +22,34 @@ export function CustomCursor() {
   const springY = useSpring(mouseY, { stiffness: 450, damping: 32, mass: 0.2 });
 
   useEffect(() => {
-    // Only run on fine pointer devices (desktop with mouse)
-    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) {
-      return;
-    }
-    setMounted(true);
+    // Sem ponteiro fino ou com reduced-motion: nenhum listener global é registrado.
+    if (!enabled) return;
+
+    const tracker = createCursorTracker();
+    let current: CursorMode = "hidden";
+
+    // setState só quando o estado muda; esconder o cursor também solta o clique.
+    const apply = (next: CursorMode) => {
+      if (next === current) return;
+      current = next;
+      setMode(next);
+      if (next === "hidden") setIsDown(false);
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-
-      if (shouldReduceMotion) {
-        springX.jump(e.clientX);
-        springY.jump(e.clientY);
-      }
-
-      if (!visible) setVisible(true);
-
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("a, button, [role=switch], [data-cursor=hover], input, textarea")) {
-        setCursorState("hover");
-      } else {
-        setCursorState("idle");
-      }
+      apply(tracker.resolve(e.target instanceof Element ? e.target : null));
     };
 
-    const handlePointerLeave = () => setVisible(false);
-    const handlePointerDown = () => setIsDown(true);
+    const handlePointerLeave = () => {
+      tracker.reset();
+      apply("hidden");
+    };
+    const handlePointerDown = () => {
+      if (current !== "hidden") setIsDown(true);
+    };
     const handlePointerUp = () => setIsDown(false);
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -58,10 +62,14 @@ export function CustomCursor() {
       document.documentElement.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      setMode("hidden");
+      setIsDown(false);
     };
-  }, [mouseX, mouseY, springX, springY, shouldReduceMotion, visible]);
+  }, [enabled, mouseX, mouseY]);
 
-  if (!mounted || shouldReduceMotion) return null;
+  if (!enabled) return null;
+
+  const hover = mode === "hover";
 
   return (
     <motion.div
@@ -72,17 +80,17 @@ export function CustomCursor() {
       <motion.div
         className="-ml-4 -mt-4 grid h-8 w-8 place-items-center rounded-full border border-ink/30 bg-ink/5"
         animate={{
-          scale: isDown ? 0.75 : cursorState === "hover" ? 1.6 : 1,
-          opacity: visible ? 0.85 : 0,
-          borderColor: cursorState === "hover" ? "var(--accent)" : "rgba(28, 26, 23, 0.3)",
-          backgroundColor: cursorState === "hover" ? "rgba(253, 88, 16, 0.1)" : "rgba(28, 26, 23, 0.05)",
+          scale: isDown ? 0.75 : hover ? 1.6 : 1,
+          opacity: mode === "hidden" ? 0 : 0.85,
+          borderColor: hover ? "var(--accent)" : "rgba(28, 26, 23, 0.3)",
+          backgroundColor: hover ? "rgba(253, 88, 16, 0.1)" : "rgba(28, 26, 23, 0.05)",
         }}
         transition={{ duration: 0.15, ease: "easeOut" }}
       >
         <span
           className="h-1.5 w-1.5 rounded-full bg-ink transition-colors duration-150"
           style={{
-            backgroundColor: cursorState === "hover" ? "var(--accent)" : "var(--ink)",
+            backgroundColor: hover ? "var(--accent)" : "var(--ink)",
           }}
         />
       </motion.div>
