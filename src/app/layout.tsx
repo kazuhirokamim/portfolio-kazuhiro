@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Poppins, Archivo, Instrument_Serif, Space_Mono, Doto } from "next/font/google";
 import "./globals.css";
+import { LanguageProvider } from "@/context/LanguageContext";
+import { CustomCursor } from "@/components/CustomCursor";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -74,7 +76,10 @@ export default function RootLayout({
         />
       </head>
       <body className="relative min-h-screen bg-bg text-ink antialiased selection:bg-accent selection:text-white">
-        {children}
+        <LanguageProvider>
+          <CustomCursor />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

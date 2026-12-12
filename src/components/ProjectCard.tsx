@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, ExternalLink, Lock } from "lucide-react";
+import { ExternalLink, Lock } from "lucide-react";
 import { GithubIcon } from "./Icons";
 import { useLanguage } from "@/context/LanguageContext";
 import type { ProjectItem, ProjectLink } from "@/data/site-data";
@@ -22,15 +21,6 @@ function ProjectAction({ link }: { link: ProjectLink }) {
         <Lock className="h-4 w-4" aria-hidden="true" />
         <span>{label}</span>
       </span>
-    );
-  }
-
-  if (link.kind === "case") {
-    return (
-      <Link href={link.href} className={`btn-duda-primary ${BUTTON_BASE}`}>
-        <span>{label}</span>
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
     );
   }
 
@@ -98,12 +88,12 @@ export function ProjectCard({ item, index }: ProjectCardProps) {
           {item.metrics.map((metric) => (
             <div
               key={metric.value + metric.label.en}
-              className="rounded-xl border border-border-subtle bg-bg p-3.5 transition-colors group-hover:border-accent/30"
+              className="flex flex-col-reverse justify-end rounded-xl border border-border-subtle bg-bg p-3.5 transition-colors group-hover:border-accent/30"
             >
-              <dt className="font-sans text-xl font-extrabold text-accent">{metric.value}</dt>
-              <dd className="font-sans text-[12px] leading-snug text-ink-soft">
+              <dt className="font-sans text-[12px] leading-snug text-ink-soft">
                 {metric.label[language]}
-              </dd>
+              </dt>
+              <dd className="font-sans text-xl font-extrabold text-accent">{metric.value}</dd>
             </div>
           ))}
         </dl>

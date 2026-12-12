@@ -1,12 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+
+const POINTER_FINE = "(pointer: fine)";
+
+function subscribePointer(callback: () => void) {
+  const query = window.matchMedia(POINTER_FINE);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
 
 export function CustomCursor() {
   const shouldReduceMotion = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
+  // Só em dispositivos com ponteiro fino (mouse); false no servidor e na hidratação.
+  const hasFinePointer = useSyncExternalStore(
+    subscribePointer,
+    () => window.matchMedia(POINTER_FINE).matches,
+    () => false
+  );
   const [visible, setVisible] = useState(false);
+  // Espelho de `visible` para os handlers lerem sem re-registrar listeners a cada mudança.
+  const visibleRef = useRef(false);
   const [cursorState, setCursorState] = useState<"idle" | "hover">("idle");
   const [isDown, setIsDown] = useState(false);
 
@@ -18,11 +33,13 @@ export function CustomCursor() {
   const springY = useSpring(mouseY, { stiffness: 450, damping: 32, mass: 0.2 });
 
   useEffect(() => {
-    // Only run on fine pointer devices (desktop with mouse)
-    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) {
-      return;
-    }
-    setMounted(true);
+    if (!hasFinePointer) return;
+
+    const updateVisible = (next: boolean) => {
+      if (visibleRef.current === next) return;
+      visibleRef.current = next;
+      setVisible(next);
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -38,11 +55,11 @@ export function CustomCursor() {
 
       // Seção de contato: sem cursor personalizado, o cursor padrão do sistema aparece.
       if (target?.closest("#contact")) {
-        setVisible(false);
+        updateVisible(false);
         return;
       }
 
-      if (!visible) setVisible(true);
+      updateVisible(true);
 
       if (target?.closest("a, button, [role=switch], [data-cursor=hover], input, textarea")) {
         setCursorState("hover");
@@ -51,7 +68,7 @@ export function CustomCursor() {
       }
     };
 
-    const handlePointerLeave = () => setVisible(false);
+    const handlePointerLeave = () => updateVisible(false);
     const handlePointerDown = () => setIsDown(true);
     const handlePointerUp = () => setIsDown(false);
 
@@ -66,9 +83,9 @@ export function CustomCursor() {
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
     };
-  }, [mouseX, mouseY, springX, springY, shouldReduceMotion, visible]);
+  }, [hasFinePointer, mouseX, mouseY, springX, springY, shouldReduceMotion]);
 
-  if (!mounted || shouldReduceMotion) return null;
+  if (!hasFinePointer || shouldReduceMotion) return null;
 
   return (
     <motion.div

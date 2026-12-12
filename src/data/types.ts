@@ -6,7 +6,7 @@ export interface Localized {
 }
 
 export interface ProjectLink {
-  kind: "github" | "live" | "case" | "pending";
+  kind: "github" | "live" | "pending";
   label: Localized;
   /** Ausente quando o código não é público (kind "pending"). */
   href?: string;
@@ -52,5 +52,4 @@ export interface MilestoneItem {
   id: string;
   title: Localized;
   detail: Localized;
-  meta?: Localized;
 }

@@ -1,5 +1,3 @@
-import { LanguageProvider } from "@/context/LanguageContext";
-import { CustomCursor } from "@/components/CustomCursor";
 import { Header } from "@/components/Header";
 import { ProfileHero } from "@/components/ProfileHero";
 import { AboutSection } from "@/components/AboutSection";
@@ -11,8 +9,7 @@ import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <LanguageProvider>
-      <CustomCursor />
+    <>
       <Header />
       <main className="relative flex flex-col">
         <ProfileHero />
@@ -23,6 +20,6 @@ export default function Home() {
         <ContactSection />
       </main>
       <Footer />
-    </LanguageProvider>
+    </>
   );
 }

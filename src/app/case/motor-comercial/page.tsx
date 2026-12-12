@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { LanguageProvider } from "@/context/LanguageContext";
-import { CustomCursor } from "@/components/CustomCursor";
 import { Header } from "@/components/Header";
 import { CaseStudyView } from "@/components/CaseStudyView";
 import { Footer } from "@/components/Footer";
@@ -13,13 +11,12 @@ export const metadata: Metadata = {
 
 export default function MotorComercialCasePage() {
   return (
-    <LanguageProvider>
-      <CustomCursor />
+    <>
       <Header />
       <main className="relative flex flex-col">
         <CaseStudyView />
       </main>
       <Footer />
-    </LanguageProvider>
+    </>
   );
 }

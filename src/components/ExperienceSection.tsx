@@ -55,9 +55,9 @@ export function ExperienceSection() {
               </header>
 
               <ul className="mt-5 flex flex-col gap-3">
-                {item.bullets.map((bullet, bIdx) => (
+                {item.bullets.map((bullet) => (
                   <li
-                    key={bIdx}
+                    key={bullet.en}
                     className="relative pl-5 font-sans text-[0.95rem] leading-relaxed text-ink-soft before:absolute before:left-0 before:top-[0.65em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-accent"
                   >
                     {bullet[language]}

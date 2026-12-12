@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Award, BookOpen, Globe2, GraduationCap, Plane } from "lucide-react";
+import { Award, BookOpen, GraduationCap, Plane } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CONTENT } from "@/data/site-data";
@@ -11,7 +11,6 @@ const MILESTONE_ICONS: Record<string, LucideIcon> = {
   soka: Plane,
   agu: Award,
   alura: BookOpen,
-  languages: Globe2,
 };
 
 export function AboutSection() {
@@ -75,11 +74,6 @@ export function AboutSection() {
                     <p className="mt-1 font-sans text-[0.88rem] leading-relaxed text-ink-soft">
                       {item.detail[language]}
                     </p>
-                    {item.meta && (
-                      <p className="mt-1 text-[12px] font-semibold text-ink-soft">
-                        {item.meta[language]}
-                      </p>
-                    )}
                   </div>
                 </li>
               );

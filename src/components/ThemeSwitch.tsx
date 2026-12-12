@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, useCallback } from "react";
+import { useSyncExternalStore, useCallback } from "react";
 import { motion } from "motion/react";
 
 const getThemeSnapshot = () =>
@@ -16,13 +16,12 @@ function subscribeTheme(callback: () => void) {
   return () => observer.disconnect();
 }
 
-export function ThemeSwitch() {
-  const [mounted, setMounted] = useState(false);
-  const isDark = useSyncExternalStore(subscribeTheme, getThemeSnapshot, () => false);
+const subscribeNever = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export function ThemeSwitch() {
+  // false no servidor e na hidratação, true depois: evita divergência de HTML do botão.
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const isDark = useSyncExternalStore(subscribeTheme, getThemeSnapshot, () => false);
 
   const toggleTheme = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
