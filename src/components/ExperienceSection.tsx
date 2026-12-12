@@ -1,19 +1,18 @@
 "use client";
 
-import { useRef } from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CONTENT } from "@/data/site-data";
 
 export function ExperienceSection() {
   const { language } = useLanguage();
   const exp = CONTENT.experience;
-  const containerRef = useRef<HTMLDivElement | null>(null);
 
   return (
     <section id="experience" className="px-6 py-20 md:py-28">
-      <div className="mx-auto max-w-[1100px]" ref={containerRef}>
+      <div className="mx-auto max-w-[1000px]">
         {/* Section Heading (Duda Style) */}
         <div className="text-center">
           <p className="text-[1rem] font-semibold text-ink-soft">
@@ -24,49 +23,72 @@ export function ExperienceSection() {
           </h2>
         </div>
 
-        {/* 3 Experience & Skill Cards (Duda Structure + Rodrigo Physics) */}
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
-          {exp.groups.map((group, groupIdx) => (
-            <motion.div
-              key={groupIdx}
+        {/* Timeline of roles (same order as the CV) */}
+        <ol className="mt-12 flex flex-col gap-6 md:gap-8">
+          {exp.items.map((item, idx) => (
+            <motion.li
+              key={item.id}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: 0.6,
-                delay: 0.1 * groupIdx,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="card-duda flex flex-col p-6 md:p-8"
+              transition={{ duration: 0.6, delay: 0.1 * idx, ease: [0.16, 1, 0.3, 1] }}
+              className="card-duda p-6 md:p-8"
             >
-              <h3 className="text-center font-sans text-xl font-bold text-ink mb-6">
-                {group.title[language]}
-              </h3>
+              <header className="flex flex-col gap-1 md:flex-row md:items-start md:justify-between md:gap-6">
+                <div>
+                  <h3 className="font-sans text-xl font-bold text-ink md:text-2xl">
+                    {item.company}
+                  </h3>
+                  <p className="mt-1 font-sans text-[1rem] font-semibold text-ink">
+                    {item.role[language]}
+                  </p>
+                  {item.sector && (
+                    <p className="text-[12px] text-ink-soft">
+                      {item.sector[language]}
+                    </p>
+                  )}
+                </div>
+                <p className="shrink-0 text-[13px] font-semibold text-ink-soft md:text-right">
+                  {item.period[language]}
+                  {item.location && <> · {item.location[language]}</>}
+                </p>
+              </header>
 
-              <div className="flex flex-col gap-4">
-                {group.skills.map((skill, skillIdx) => (
-                  <motion.div
-                    key={skillIdx}
-                    whileHover={{ x: 5, scale: 1.01 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="flex select-none items-start gap-3 rounded-xl border border-border-subtle/70 bg-bg p-2.5 transition-colors hover:border-accent/40 transform-gpu cursor-default"
+              <ul className="mt-5 flex flex-col gap-3">
+                {item.bullets.map((bullet, bIdx) => (
+                  <li
+                    key={bIdx}
+                    className="relative pl-5 font-sans text-[0.95rem] leading-relaxed text-ink-soft before:absolute before:left-0 before:top-[0.65em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-accent"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                    <div>
-                      <p className="font-sans text-[0.95rem] font-semibold leading-tight text-ink">
-                        {skill.name}
-                      </p>
-                      <p className="font-mono text-[11px] text-ink-soft mt-0.5">
-                        {skill.level[language]}
-                      </p>
-                    </div>
-                  </motion.div>
+                    {bullet[language]}
+                  </li>
                 ))}
-              </div>
-            </motion.div>
+              </ul>
+
+              {item.caseLink && (
+                <Link
+                  href={item.caseLink.href}
+                  className="btn-duda-secondary mt-6 inline-flex items-center gap-2 px-4 py-2 text-[0.88rem]"
+                >
+                  <span>{item.caseLink.label[language]}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
+            </motion.li>
           ))}
-        </div>
+        </ol>
+
+        {/* Earlier experience line */}
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6 }}
+          className="mx-auto mt-8 max-w-[860px] text-center font-sans text-[0.95rem] leading-relaxed text-ink-soft"
+        >
+          <strong className="font-semibold text-ink">{exp.earlier.label[language]}:</strong>{" "}
+          {exp.earlier.text[language]}
+        </motion.p>
       </div>
     </section>
   );

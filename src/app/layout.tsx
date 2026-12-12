@@ -37,11 +37,11 @@ const doto = Doto({
 });
 
 export const metadata: Metadata = {
-  title: "Philip Kazuhiro — Software Engineer | Telemetry & Edge SDKs",
+  title: "Philip Kazuhiro — Software Developer | Telemetry & Edge SDKs",
   description:
     "Desenvolvedor de Software especializado em telemetria em tempo real, Edge SDKs, normalização semântica de dados e aplicações de alta resiliência.",
   openGraph: {
-    title: "Philip Kazuhiro — Software Engineer",
+    title: "Philip Kazuhiro — Software Developer",
     description:
       "Telemetria em tempo real, reconciliação de dados na Edge e aplicações web de alta performance.",
     type: "website",

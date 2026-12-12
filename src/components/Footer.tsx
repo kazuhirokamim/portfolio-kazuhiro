@@ -15,16 +15,16 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1100px] flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
         {/* Navigation Links */}
         <nav className="flex flex-wrap items-center justify-center gap-6 font-sans text-sm font-medium text-ink-soft">
-          <Link href="#about" className="transition-colors hover:text-ink">
+          <Link href="/#about" className="transition-colors hover:text-ink">
             {nav.about[language]}
           </Link>
-          <Link href="#experience" className="transition-colors hover:text-ink">
+          <Link href="/#experience" className="transition-colors hover:text-ink">
             {nav.experience[language]}
           </Link>
-          <Link href="#projects" className="transition-colors hover:text-ink">
+          <Link href="/#projects" className="transition-colors hover:text-ink">
             {nav.projects[language]}
           </Link>
-          <Link href="#contact" className="transition-colors hover:text-ink">
+          <Link href="/#contact" className="transition-colors hover:text-ink">
             {nav.contact[language]}
           </Link>
         </nav>

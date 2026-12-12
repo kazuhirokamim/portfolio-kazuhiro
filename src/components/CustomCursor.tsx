@@ -34,9 +34,16 @@ export function CustomCursor() {
         springY.jump(e.clientY);
       }
 
+      const target = e.target as HTMLElement | null;
+
+      // Seção de contato: sem cursor personalizado, o cursor padrão do sistema aparece.
+      if (target?.closest("#contact")) {
+        setVisible(false);
+        return;
+      }
+
       if (!visible) setVisible(true);
 
-      const target = e.target as HTMLElement | null;
       if (target?.closest("a, button, [role=switch], [data-cursor=hover], input, textarea")) {
         setCursorState("hover");
       } else {

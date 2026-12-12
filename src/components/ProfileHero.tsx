@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { motion } from "motion/react";
-import { Mail } from "lucide-react";
+import { Download, Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
 import { useLanguage } from "@/context/LanguageContext";
 import { CONTENT, SITE } from "@/data/site-data";
@@ -91,6 +91,14 @@ export function ProfileHero() {
             >
               <Mail className="h-4 w-4" />
               <span>{hero.ctaContact[language]}</span>
+            </a>
+            <a
+              href={SITE.cv[language]}
+              download
+              className="btn-duda-secondary inline-flex items-center gap-2"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{hero.ctaCv[language]}</span>
             </a>
             <a
               href={SITE.github}
