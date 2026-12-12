@@ -124,3 +124,12 @@ describe("Normalização do e-mail de contato (trim + formato)", () => {
     }
   });
 });
+
+describe("Minimização de dados em public/ (banners do LinkedIn removidos em 12/12/2026)", () => {
+  test("Cenário 11 (Error Path): public/ não contém nenhum arquivo cujo nome comece com linkedin-banner", () => {
+    const leftovers = listFiles(PUBLIC_DIR)
+      .map((file) => basename(file))
+      .filter((name) => name.startsWith("linkedin-banner"));
+    assert.deepEqual(leftovers, [], "banner do LinkedIn encontrado em public/ (mostra e-mail; ver ADR-001)");
+  });
+});

@@ -22,6 +22,7 @@ No contexto de um portfólio bilíngue (PT/EN) com um único conteúdo-fonte, en
 - **Imagem `public/projects/neoindustria.jpg`:** arte ilustrativa do banner do projeto, sem pessoas reais (confirmado pelo founder em 12/12/2026), feita para o projeto realizado com o SENAI.
 - **Doc2Fill:** o card mostra o estado "Código em revisão" e não tem link de código enquanto o repositório estiver privado.
 - **Motor comercial:** o código pertence à empresa cliente. O site mostra só o estudo de caso sanitizado.
+- **Banners do LinkedIn fora do repositório (12/12/2026):** `public/linkedin-banner-v1.*` e `public/linkedin-banner-v2.*` (SVG e PNG) saíram do repositório por minimização de dados: mostravam o e-mail do dono e não eram usados pelo site. Cópia pessoal guardada fora do repo em `Documents/Registros Profissionais/carreira-e-portfolio/banners-linkedin/`. O teste `src/data/contact-email.test.ts` (Cenário 11) falha se um arquivo `linkedin-banner*` voltar a `public/`.
 
 ## Opções consideradas
 
