@@ -350,6 +350,10 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
       assert.ok(text.includes("Kazuhiro"), `${lang}: extrator não leu o nome`);
       assert.ok(!uris.some((uri) => uri.includes("portfoliokazuhiro")), `${lang}: URI com endereço sem hífen no PDF`);
       assert.ok(!text.includes("portfoliokazuhiro"), `${lang}: endereço sem hífen no texto do PDF`);
+      assert.ok(
+        uris.includes("https://portfolio-kazuhiro.netlify.app/"),
+        `${lang}: o PDF deve apontar exatamente para https://portfolio-kazuhiro.netlify.app/ (URIs: ${uris.join(", ")})`,
+      );
     }
   });
 
