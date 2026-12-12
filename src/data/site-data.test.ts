@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { deflateSync, inflateSync } from "node:zlib";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { SITE, CONTENT } from "./site-data.ts";
 import { CASE_STUDY } from "./case-study-data.ts";
 
@@ -10,20 +10,27 @@ const PUBLIC_DIR = join(import.meta.dirname, "..", "..", "public");
 const MAX_IMAGE_BYTES = 400 * 1024;
 
 /**
- * Texto de um PDF para busca: bytes crus mais o conteúdo de cada stream FlateDecode
- * (descomprimido com zlib; streams que não são Flate ou estão corrompidos são ignorados).
+ * Texto real de um PDF (pdfjs-dist, build legacy para Node): o texto visível de todas as páginas
+ * mais as URLs das anotações de link (/URI). Lê glyph IDs via /ToUnicode, ao contrário de uma
+ * busca em bytes crus, que não enxerga PDFs gerados pelo Chrome/Skia.
  */
-function pdfSearchableText(pdf: Buffer): string {
-  const raw = pdf.toString("latin1");
-  const parts = [raw];
-  for (const match of raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
-    try {
-      parts.push(inflateSync(Buffer.from(match[1], "latin1")).toString("latin1"));
-    } catch {
-      // stream sem Flate ou truncado
+async function extractPdfText(pdf: Uint8Array): Promise<string> {
+  const task = getDocument({ data: pdf, verbosity: 0 });
+  try {
+    const doc = await task.promise;
+    const parts: string[] = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
+      for (const item of content.items) if ("str" in item) parts.push(item.str);
+      for (const annotation of await page.getAnnotations()) {
+        if (typeof annotation.url === "string") parts.push(annotation.url);
+      }
     }
+    return parts.join(" ");
+  } finally {
+    await task.destroy();
   }
-  return parts.join("\n");
 }
 
 function allText(value: unknown): string {
@@ -281,29 +288,22 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     }
   });
 
-  test("Cenário 10 (CV): PDFs não carregam o repositório privado doc2fill nem o LinkedIn antigo", () => {
+  test("Cenário 10 (CV): o texto extraído dos PDFs tem os marcadores esperados e nenhum dado proibido", async () => {
     for (const lang of ["PT", "EN"]) {
       const file = join(PUBLIC_DIR, "cv", `CV_Philip_Kazuhiro_${lang}.pdf`);
-      const bytes = pdfSearchableText(readFileSync(file));
-      assert.ok(bytes.startsWith("%PDF"), `${lang}: não é um PDF`);
-      assert.ok(!bytes.includes("github.com/kazuhirokamim/doc2fill"), `${lang}: link do doc2fill no PDF`);
-      assert.ok(!bytes.includes("philip-kazuhiro-k-"), `${lang}: LinkedIn antigo no PDF`);
+      const text = await extractPdfText(new Uint8Array(readFileSync(file)));
+      // Marcadores: provam que o extrator enxerga o texto (sem isso, as ausências abaixo não valem nada).
+      assert.ok(text.includes("Kazuhiro"), `${lang}: extrator não leu o nome`);
+      assert.ok(text.includes("Pulsense"), `${lang}: extrator não leu a experiência`);
+      assert.ok(text.includes("https://www.linkedin.com/in/philip-kazuhiro/"), `${lang}: extrator não leu o link /URI`);
+      assert.ok(!text.includes("github.com/kazuhirokamim/doc2fill"), `${lang}: link do doc2fill no PDF`);
+      assert.ok(!text.includes("philip-kazuhiro-k-"), `${lang}: LinkedIn antigo no PDF`);
+      assert.ok(!PHONE_PATTERN.test(text), `${lang}: telefone/WhatsApp no PDF`);
     }
   });
 
-  test("Cenário 10b (CV): o leitor de PDF enxerga texto dentro de streams comprimidos (não é cego)", () => {
-    const secret = "github.com/kazuhirokamim/doc2fill";
-    const compressed = deflateSync(Buffer.from(`BT (${secret}) Tj ET`));
-    const pdf = Buffer.concat([
-      Buffer.from("%PDF-1.4\n1 0 obj\n<< /Filter /FlateDecode >>\nstream\n", "latin1"),
-      compressed,
-      Buffer.from("\nendstream\nendobj\n", "latin1"),
-    ]);
-    assert.ok(!pdf.toString("latin1").includes(secret), "o texto cru não pode conter o segredo");
-    assert.ok(pdfSearchableText(pdf).includes(secret), "o stream Flate deve ser descomprimido");
-
-    const broken = Buffer.from("%PDF-1.4\nstream\nnao-e-flate\nendstream\n", "latin1");
-    assert.ok(pdfSearchableText(broken).startsWith("%PDF"), "stream inválido é ignorado sem lançar");
+  test("Cenário 10b (CV): o extrator rejeita bytes que não são um PDF em vez de devolver texto vazio", async () => {
+    await assert.rejects(extractPdfText(new TextEncoder().encode("isto nao e um pdf")));
   });
 
   test("Cenário 11 (Links): externos em https://, internos começam com / e nada de javascript:", () => {

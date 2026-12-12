@@ -109,6 +109,42 @@ describe("createLanguageStore", () => {
   });
 });
 
+describe("memoryChoice e eventos externos", () => {
+  test("Cenário 1 (feliz): evento storage de outra aba com valor válido limpa a escolha em memória", () => {
+    const { env, data } = fakeEnv({ saved: "pt", setItemThrows: true });
+    const store = createLanguageStore(env);
+    store.set("en");
+    assert.equal(store.read(), "en");
+
+    data.set(STORAGE_KEY, "pt"); // a outra aba gravou "pt"
+    store.syncExternal(STORAGE_KEY, "pt");
+    assert.equal(store.read(), "pt", "o valor externo deve prevalecer sobre a memória");
+  });
+
+  test("Cenário 2 (borda): outra chave, clear (key null) e valor nulo não limpam a escolha em memória", () => {
+    const { env } = fakeEnv({ saved: "pt", setItemThrows: true });
+    const store = createLanguageStore(env);
+    store.set("en");
+
+    store.syncExternal("theme", "pt");
+    store.syncExternal(null, null);
+    store.syncExternal(STORAGE_KEY, null);
+    assert.equal(store.read(), "en");
+  });
+
+  test("Cenário 3 (erro): valor externo inválido é ignorado e memoryChoice inválida não é devolvida", () => {
+    const { env } = fakeEnv({ saved: "pt", setItemThrows: true });
+    const store = createLanguageStore(env);
+    store.set("en");
+    store.syncExternal(STORAGE_KEY, "fr");
+    assert.equal(store.read(), "en", "valor inválido não derruba a escolha em memória");
+
+    // allowlist fail-closed: memoryChoice fora do domínio cai no storage
+    assert.equal(resolveLanguage(fakeEnv({ saved: "en" }).env, "fr" as never), "en");
+    assert.equal(resolveLanguage(fakeEnv({ browser: "pt-BR" }).env, "<script>" as never), "pt");
+  });
+});
+
 describe("isLanguageStorageKey", () => {
   test("filtra eventos de storage pela chave preferred_lang (e clear, key null)", () => {
     assert.equal(isLanguageStorageKey("preferred_lang"), true);

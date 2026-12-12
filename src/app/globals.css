@@ -13,9 +13,6 @@
   --accent: #fd5810;
   --accent-2: #38342f;
   --success: #1b873f;
-  --cursor-a: #fd5810;
-  --cursor-b: #e04604;
-  --cursor-halo: #cec3b0;
   color-scheme: light;
 }
 
@@ -31,9 +28,6 @@
   --accent: #ff6a26;
   --accent-2: #e4ded3;
   --success: #34d399;
-  --cursor-a: #ff6a26;
-  --cursor-b: #ffffff;
-  --cursor-halo: #2d2b26;
   color-scheme: dark;
 }
 

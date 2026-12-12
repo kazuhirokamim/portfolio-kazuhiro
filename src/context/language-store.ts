@@ -23,7 +23,7 @@ export function isLanguageStorageKey(key: string | null): boolean {
  * > valor salvo > idioma do navegador > "pt".
  */
 export function resolveLanguage(env: LanguageEnv, memoryChoice: Language | null): Language {
-  if (memoryChoice) return memoryChoice;
+  if (isLanguage(memoryChoice)) return memoryChoice; // allowlist: valor inesperado é ignorado
   try {
     const saved = env.getItem(STORAGE_KEY);
     if (isLanguage(saved)) return saved;
@@ -53,6 +53,14 @@ export function createLanguageStore(env: LanguageEnv) {
         memoryChoice = lang; // QuotaExceeded / modo privado: a escolha vale só nesta sessão
       }
       notify();
+    },
+    /**
+     * Evento "storage" de outra aba: um valor válido para a chave do idioma vira a fonte da
+     * verdade e descarta a escolha em memória. Outras chaves, clear (key null) e valores
+     * inválidos não alteram a escolha em memória.
+     */
+    syncExternal(key: string | null, newValue: string | null) {
+      if (key === STORAGE_KEY && isLanguage(newValue)) memoryChoice = null;
     },
     subscribe(listener: () => void) {
       listeners.add(listener);

@@ -20,7 +20,9 @@ const store = createLanguageStore({
 function subscribe(callback: () => void) {
   const unsubscribe = store.subscribe(callback);
   const onStorage = (event: StorageEvent) => {
-    if (isLanguageStorageKey(event.key)) callback();
+    if (!isLanguageStorageKey(event.key)) return;
+    store.syncExternal(event.key, event.newValue);
+    callback();
   };
   window.addEventListener("storage", onStorage);
   return () => {
