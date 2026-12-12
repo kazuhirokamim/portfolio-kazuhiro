@@ -34,8 +34,15 @@ Comandos:
 ```bash
 npm run dev                          # servidor local em http://localhost:3000
 npm run build                        # build de produção
-node --test src/data/site-data.test.ts   # integridade de dados, idiomas e assets
+npm test                             # todos os testes (node --test "src/**/*.test.ts")
 ```
+
+Testes (`node:test`, ao lado do código):
+
+- `src/data/site-data.test.ts`: integridade de dados, idiomas, assets, links e PDFs dos CVs (inclui os streams comprimidos).
+- `src/context/language-store.test.ts`: resolução do idioma (storage, memória, navegador) e falha de gravação.
+- `src/components/cursor-logic.test.ts`: quando o cursor personalizado fica ativo e o estado dele por elemento.
+- `src/components/CaseStudyView.test.ts` e `src/components/source-invariants.test.ts`: invariantes do código-fonte (links de volta, provider único, sem código morto).
 
 ## Learn More
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins, Archivo, Instrument_Serif, Space_Mono, Doto } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { CustomCursor } from "@/components/CustomCursor";
@@ -8,33 +8,6 @@ const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const spaceMono = Space_Mono({
-  variable: "--font-space-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-});
-
-const doto = Doto({
-  variable: "--font-doto",
-  subsets: ["latin"],
   display: "swap",
 });
 
@@ -59,7 +32,7 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={`${poppins.variable} ${archivo.variable} ${instrument.variable} ${spaceMono.variable} ${doto.variable} scroll-smooth`}
+      className={`${poppins.variable} scroll-smooth`}
     >
       <head>
         <script

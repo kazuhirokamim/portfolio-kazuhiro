@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { CONTENT, SITE } from "@/data/site-data";
+import { NAV, SITE } from "@/data/site";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 export function Header() {
   const { language, toggleLanguage } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const nav = CONTENT.nav;
+  const nav = NAV;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border-subtle/80 bg-bg/85 backdrop-blur-md transition-colors">

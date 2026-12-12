@@ -13,13 +13,19 @@ test("LanguageProvider vive só no layout raiz (sem flash PT->EN ao navegar)", (
   }
 });
 
-test("CustomCursor: o efeito dos listeners não depende de visible e não chama setMounted", () => {
-  const src = read("components/CustomCursor.tsx");
-  const deps = src.match(/\},\s*\[([^\]]*)\]\);\s*\n\s*if \(/)?.[1] ?? "";
+test("CustomCursor: efeito sai cedo sem cursor ativo, sem cast inseguro nem dependência de estado visual", () => {
+  // Normaliza espaços/quebras de linha para o teste não depender da formatação do arquivo.
+  const src = read("components/CustomCursor.tsx").replace(/\s+/g, " ");
+  const effect = src.slice(src.indexOf("useEffect("));
+  assert.ok(effect.startsWith("useEffect(() => {"), "efeito de listeners não encontrado");
+  assert.match(effect, /if \(!enabled\) return;/, "sem cursor ativo nenhum listener é registrado");
+  const deps = effect.match(/\}, \[([^\]]*)\]\);/)?.[1] ?? "";
   assert.ok(deps.length > 0, "dependências do efeito não encontradas");
-  assert.ok(!/\bvisible\b/.test(deps), "efeito não pode depender de visible");
+  assert.ok(!/\b(mode|isDown)\b/.test(deps), "efeito não pode depender do estado visual");
   assert.ok(!src.includes("setMounted"));
-  assert.ok(src.includes('closest("#contact")'), "cursor continua oculto em #contact");
+  assert.ok(!src.includes("as HTMLElement"), "sem cast inseguro de e.target");
+  assert.ok(src.includes("e.target instanceof Element"));
+  assert.ok(!/\.jump\(/.test(src), "sem spring.jump morto");
 });
 
 test("ThemeSwitch e LanguageContext não usam useEffect para sincronizar estado", () => {

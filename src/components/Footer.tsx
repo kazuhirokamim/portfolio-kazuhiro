@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { CONTENT, SITE } from "@/data/site-data";
+import { FOOTER, NAV, SITE } from "@/data/site";
 
 export function Footer() {
   const { language } = useLanguage();
-  const nav = CONTENT.nav;
-  const footer = CONTENT.footer;
+  const nav = NAV;
+  const footer = FOOTER;
 
   return (
     <footer className="border-t border-border-subtle bg-paper/60 px-6 py-12 transition-colors">

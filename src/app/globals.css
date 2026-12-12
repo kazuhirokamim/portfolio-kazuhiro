@@ -51,10 +51,6 @@
   --color-success: var(--success);
 
   --font-sans: var(--font-poppins), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-archivo), sans-serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
-  --font-mono: var(--font-space-mono), monospace;
-  --font-dotmatrix: var(--font-doto), monospace;
 }
 
 @keyframes sticker-spin {

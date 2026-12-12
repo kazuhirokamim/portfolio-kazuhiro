@@ -1,7 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useSyncExternalStore } from "react";
-import { Language } from "@/data/site-data";
+import React, { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
+import type { Language } from "@/data/types";
+import { createLanguageStore, isLanguageStorageKey } from "./language-store";
 
 interface LanguageContextProps {
   language: Language;
@@ -9,42 +10,26 @@ interface LanguageContextProps {
   setLanguage: (lang: Language) => void;
 }
 
-const STORAGE_KEY = "preferred_lang";
-
 // Fonte externa: localStorage (ou, sem ele, a escolha em memória) e o idioma do navegador.
-const listeners = new Set<() => void>();
-let inMemoryChoice: Language | null = null;
-
-function readLanguage(): Language {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "pt" || saved === "en") return saved;
-  } catch {}
-  if (inMemoryChoice) return inMemoryChoice;
-  try {
-    return navigator.language.toLowerCase().startsWith("en") ? "en" : "pt";
-  } catch {
-    return "pt";
-  }
-}
+const store = createLanguageStore({
+  getItem: (key) => localStorage.getItem(key),
+  setItem: (key, value) => localStorage.setItem(key, value),
+  navigatorLanguage: () => navigator.language,
+});
 
 function subscribe(callback: () => void) {
-  listeners.add(callback);
-  window.addEventListener("storage", callback);
+  const unsubscribe = store.subscribe(callback);
+  const onStorage = (event: StorageEvent) => {
+    if (isLanguageStorageKey(event.key)) callback();
+  };
+  window.addEventListener("storage", onStorage);
   return () => {
-    listeners.delete(callback);
-    window.removeEventListener("storage", callback);
+    unsubscribe();
+    window.removeEventListener("storage", onStorage);
   };
 }
 
-function setLanguage(lang: Language) {
-  try {
-    localStorage.setItem(STORAGE_KEY, lang);
-  } catch {
-    inMemoryChoice = lang;
-  }
-  listeners.forEach((notify) => notify());
-}
+const setLanguage = store.set;
 
 const LanguageContext = createContext<LanguageContextProps>({
   language: "pt",
@@ -54,15 +39,19 @@ const LanguageContext = createContext<LanguageContextProps>({
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // O servidor sempre renderiza "pt"; no cliente o snapshot real entra logo após a hidratação.
-  const language = useSyncExternalStore(subscribe, readLanguage, () => "pt" as Language);
+  const language = useSyncExternalStore(subscribe, store.read, () => "pt" as Language);
 
-  const toggleLanguage = () => setLanguage(language === "pt" ? "en" : "pt");
-
-  return (
-    <LanguageContext.Provider value={{ language, toggleLanguage, setLanguage }}>
-      {children}
-    </LanguageContext.Provider>
+  const toggleLanguage = useCallback(
+    () => setLanguage(language === "pt" ? "en" : "pt"),
+    [language]
   );
+
+  const value = useMemo(
+    () => ({ language, toggleLanguage, setLanguage }),
+    [language, toggleLanguage]
+  );
+
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
