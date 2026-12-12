@@ -2,20 +2,34 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { normalizeContactEmail } from "./site.ts";
 
 const SRC_DIR = join(import.meta.dirname, "..");
+const PUBLIC_DIR = join(import.meta.dirname, "..", "..", "public");
 const SITE_URL = pathToFileURL(join(import.meta.dirname, "site.ts")).href;
 const CONTACT_SECTION = join(SRC_DIR, "components", "ContactSection.tsx");
 
-/** Lista recursivamente os arquivos de src/ (ignora os *.test.ts). */
-function sourceFiles(dir: string): string[] {
+/** Extensões de texto varridas em src/ e public/ (PDFs e imagens ficam de fora). */
+const SCANNED_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".svg", ".json", ".md", ".txt", ".html"]);
+/** Qualquer e-mail, de qualquer domínio: parte local, @, domínio com ponto. */
+const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+/** Lista recursivamente todos os arquivos de um diretório. */
+function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return sourceFiles(path);
-    return entry.name.endsWith(".test.ts") ? [] : [path];
+    return entry.isDirectory() ? listFiles(path) : [path];
+  });
+}
+
+/** Arquivos de texto de src/ e public/, sem os *.test.ts e sem .env.example. */
+function scannedFiles(): string[] {
+  return [SRC_DIR, PUBLIC_DIR].flatMap(listFiles).filter((file) => {
+    const name = basename(file);
+    if (name.endsWith(".test.ts") || name === ".env.example") return false;
+    return SCANNED_EXTENSIONS.has(extname(file));
   });
 }
 
@@ -38,11 +52,12 @@ function readSiteEmail(value: string | undefined): string {
 }
 
 describe("E-mail de contato fora do código-fonte", () => {
-  test("Cenário 1 (Happy Path): nenhum arquivo de src/ (exceto *.test.ts) contém @gmail.com", () => {
-    const files = sourceFiles(SRC_DIR);
-    assert.ok(files.length > 0, "a varredura de src/ não encontrou arquivos");
-    const offenders = files.filter((file) => readFileSync(file, "utf8").includes("@gmail.com"));
-    assert.deepEqual(offenders, [], "e-mail literal em código-fonte");
+  test("Cenário 1 (Happy Path): nenhum arquivo de src/ nem public/ (exceto *.test.ts e .env.example) contém e-mail, de qualquer domínio", () => {
+    const files = scannedFiles();
+    assert.ok(files.some((file) => file.startsWith(SRC_DIR)), "a varredura de src/ não encontrou arquivos");
+    assert.ok(files.some((file) => file.startsWith(PUBLIC_DIR)), "a varredura de public/ não encontrou arquivos");
+    const offenders = files.filter((file) => EMAIL_PATTERN.test(readFileSync(file, "utf8")));
+    assert.deepEqual(offenders, [], "e-mail literal em arquivo de src/ ou public/");
   });
 
   test("Cenário 2 (Edge Case): variável vazia faz SITE.email ficar vazio", () => {
@@ -85,5 +100,27 @@ describe("Normalização do e-mail de contato (trim + formato)", () => {
 
   test("Cenário 8 (Edge Case): valor ausente continua vazio", () => {
     assert.equal(normalizeContactEmail(undefined), "");
+  });
+
+  test("Cenário 9 (Happy Path): formatos comuns de e-mail continuam aceitos", () => {
+    assert.equal(normalizeContactEmail("contato.nome+tag@example.co.uk"), "contato.nome+tag@example.co.uk");
+    assert.equal(normalizeContactEmail("contato_1-x@sub.example.com"), "contato_1-x@sub.example.com");
+  });
+
+  test("Cenário 10 (Error Path): ? # & , ; < > e espaços internos fazem o valor virar vazio (sem parâmetros extras no mailto)", () => {
+    const rejected = [
+      "contato@example.com?subject=oi",
+      "contato@example.com#topo",
+      "contato@example.com&cc=outro@example.com",
+      "contato@example.com,outro@example.com",
+      "contato@example.com;outro@example.com",
+      "<contato@example.com>",
+      "contato@example.com>",
+      "con tato@example.com",
+      "contato@exa mple.com",
+    ];
+    for (const value of rejected) {
+      assert.equal(normalizeContactEmail(value), "", `deveria rejeitar: ${value}`);
+    }
   });
 });

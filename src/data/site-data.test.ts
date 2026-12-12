@@ -14,20 +14,24 @@ const MAX_IMAGE_BYTES = 400 * 1024;
  * mais as URLs das anotações de link (/URI). Lê glyph IDs via /ToUnicode, ao contrário de uma
  * busca em bytes crus, que não enxerga PDFs gerados pelo Chrome/Skia.
  */
-async function extractPdfText(pdf: Uint8Array): Promise<string> {
+async function extractPdf(pdf: Uint8Array): Promise<{ text: string; uris: string[] }> {
   const task = getDocument({ data: pdf, verbosity: 0 });
   try {
     const doc = await task.promise;
     const parts: string[] = [];
+    const uris: string[] = [];
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const content = await page.getTextContent();
       for (const item of content.items) if ("str" in item) parts.push(item.str);
       for (const annotation of await page.getAnnotations()) {
-        if (typeof annotation.url === "string") parts.push(annotation.url);
+        if (typeof annotation.url === "string") {
+          parts.push(annotation.url);
+          uris.push(annotation.url);
+        }
       }
     }
-    return parts.join(" ");
+    return { text: parts.join(" "), uris };
   } finally {
     await task.destroy();
   }
@@ -64,8 +68,18 @@ function collectAssetPaths(value: unknown): string[] {
   );
 }
 
+/** Telefone/WhatsApp BR: com ou sem DDI/DDD/separadores. O trecho final pega celular sem separador (11 dígitos, 9 após o DDD). */
 const PHONE_PATTERN =
-  /wa\.me|api\.whatsapp|whatsapp:|tel:|\+\s?55|\(\d{2}\)\s?9?\d{4}[-\s]?\d{4}|\b\d{2}[\s.-]9\d{4}[-\s.]?\d{4}\b|\b9\d{4}[-\s.]\d{4}\b/i;
+  /wa\.me|api\.whatsapp|whatsapp:|tel:|\+\s?55|\(\d{2}\)\s?9?\d{4}[-\s]?\d{4}|\b\d{2}[\s.-]9\d{4}[-\s.]?\d{4}\b|\b9\d{4}[-\s.]\d{4}\b|\b(?:55)?\d{2}9\d{8}\b/i;
+
+/** URIs que os PDFs de CV podem carregar. GitHub, LinkedIn e o FitGesty publicado, o site e o mailto de contato. Qualquer outra URI falha. */
+const ALLOWED_PDF_URIS = [
+  /^https:\/\/github\.com\/kazuhirokamim(\/|$)/,
+  /^https:\/\/www\.linkedin\.com\/in\/philip-kazuhiro(\/|$)/,
+  /^https:\/\/fitgesty-2\.onrender\.com(\/|$)/,
+  /^https:\/\/portfoliokazuhiro\.netlify\.app(\/|$)/,
+  /^mailto:/,
+];
 
 const PUBLIC_DATA = { SITE, CONTENT, CASE_STUDY };
 
@@ -193,6 +207,26 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     assert.ok(!/gerad[oa] por (ia|ai)|generated (by|with)|claude|gemini|chatgpt/i.test(everything));
   });
 
+  test("Cenário 4b (Telefone): PHONE_PATTERN pega telefone BR com ou sem separador e ignora anos e números curtos", () => {
+    const phones = [
+      "67999999999",
+      "5567999999999",
+      "+55 67 99999-9999",
+      "+5567999999999",
+      "(67) 99999-9999",
+      "67 99999-9999",
+      "tel: 67999999999",
+    ];
+    for (const phone of phones) {
+      assert.ok(PHONE_PATTERN.test(phone), `deveria detectar telefone: ${phone}`);
+    }
+
+    const notPhones = ["2024", "2019-2024", "705", "250.000", "1234567890", "12345678", "R$ 1.200,00", "CV 2026"];
+    for (const value of notPhones) {
+      assert.ok(!PHONE_PATTERN.test(value), `não deveria detectar telefone: ${value}`);
+    }
+  });
+
   test("Cenário 5 (Projetos): links e estados conforme o founder", () => {
     const byId = Object.fromEntries(CONTENT.projects.items.map((p) => [p.id, p]));
     const hrefs = (id: string) => byId[id].links.map((l) => l.href);
@@ -293,19 +327,23 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
   test("Cenário 10 (CV): o texto extraído dos PDFs tem os marcadores esperados e nenhum dado proibido", async () => {
     for (const lang of ["PT", "EN"]) {
       const file = join(PUBLIC_DIR, "cv", `CV_Philip_Kazuhiro_${lang}.pdf`);
-      const text = await extractPdfText(new Uint8Array(readFileSync(file)));
+      const { text, uris } = await extractPdf(new Uint8Array(readFileSync(file)));
       // Marcadores: provam que o extrator enxerga o texto (sem isso, as ausências abaixo não valem nada).
       assert.ok(text.includes("Kazuhiro"), `${lang}: extrator não leu o nome`);
       assert.ok(text.includes("Pulsense"), `${lang}: extrator não leu a experiência`);
-      assert.ok(text.includes("https://www.linkedin.com/in/philip-kazuhiro/"), `${lang}: extrator não leu o link /URI`);
-      assert.ok(!text.includes("github.com/kazuhirokamim/doc2fill"), `${lang}: link do doc2fill no PDF`);
+      assert.ok(uris.includes("https://www.linkedin.com/in/philip-kazuhiro/"), `${lang}: extrator não leu o link /URI`);
+      for (const uri of uris) {
+        assert.ok(ALLOWED_PDF_URIS.some((allowed) => allowed.test(uri)), `${lang}: URI fora da allowlist no PDF: ${uri}`);
+      }
+      // Guarda explícita: o repo doc2fill é privado e fica sob github.com/kazuhirokamim, dentro da allowlist.
+      assert.ok(!uris.some((uri) => uri.includes("doc2fill")), `${lang}: link do doc2fill no PDF`);
       assert.ok(!text.includes("philip-kazuhiro-k-"), `${lang}: LinkedIn antigo no PDF`);
       assert.ok(!PHONE_PATTERN.test(text), `${lang}: telefone/WhatsApp no PDF`);
     }
   });
 
   test("Cenário 10b (CV): o extrator rejeita bytes que não são um PDF em vez de devolver texto vazio", async () => {
-    await assert.rejects(extractPdfText(new TextEncoder().encode("isto nao e um pdf")));
+    await assert.rejects(extractPdf(new TextEncoder().encode("isto nao e um pdf")));
   });
 
   test("Cenário 11 (Links): externos em https://, internos começam com / e nada de javascript:", () => {

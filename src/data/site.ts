@@ -1,7 +1,7 @@
 // Dados leves (links, navegação, rodapé): Header e Footer importam só daqui, sem puxar projetos/experiência.
 
-// Formato mínimo: algo@algo.algo, sem espaços. Não confirma que a caixa de entrada existe.
-const CONTACT_EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Formato mínimo: parte local, um único @ e domínio com ponto, sem espaços nem caracteres que abrem parâmetros no mailto (? # & , ; < >). Não confirma que a caixa de entrada existe.
+const CONTACT_EMAIL_FORMAT = /^[^\s@?#&,;<>]+@[^\s@?#&,;<>]+\.[^\s@?#&,;<>]+$/;
 
 /** Remove espaços das pontas e devolve "" quando o valor não tem formato de e-mail. */
 export function normalizeContactEmail(raw: string | undefined): string {
