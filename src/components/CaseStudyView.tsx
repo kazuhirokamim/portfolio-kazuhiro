@@ -15,7 +15,7 @@ export function CaseStudyView() {
     <article id="profile" className="px-6 py-14 md:py-20">
       <div className="mx-auto max-w-[860px]">
         <Link
-          href="/#projects"
+          href="/#experience"
           className="inline-flex items-center gap-2 font-sans text-[0.95rem] font-semibold text-ink-soft transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -110,7 +110,7 @@ export function CaseStudyView() {
 
         <div className="mt-16 text-center">
           <Link
-            href="/#projects"
+            href="/#experience"
             className="btn-duda-secondary inline-flex items-center gap-2"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

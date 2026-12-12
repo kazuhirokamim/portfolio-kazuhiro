@@ -17,7 +17,7 @@ export const SITE = {
   fullName: "Philip Kazuhiro Kamimura",
   email: "kazuhirokamim@gmail.com",
   location: "Campo Grande, MS",
-  linkedin: "https://www.linkedin.com/in/philip-kazuhiro-k-023225333/",
+  linkedin: "https://www.linkedin.com/in/philip-kazuhiro/",
   github: "https://github.com/kazuhirokamim",
   cv: {
     pt: "/cv/CV_Philip_Kazuhiro_PT.pdf",

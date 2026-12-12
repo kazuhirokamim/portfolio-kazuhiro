@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { SITE, CONTENT } from "./site-data.ts";
 import { CASE_STUDY } from "./case-study-data.ts";
@@ -12,16 +12,46 @@ function allText(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/** Percorre recursivamente objetos/arrays e chama `visit` para cada objeto encontrado. */
+function walk(value: unknown, visit: (obj: Record<string, unknown>, path: string) => void, path = "$"): void {
+  if (Array.isArray(value)) {
+    value.forEach((v, i) => walk(v, visit, `${path}[${i}]`));
+  } else if (value && typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    visit(obj, path);
+    for (const [k, v] of Object.entries(obj)) walk(v, visit, `${path}.${k}`);
+  }
+}
+
+/** Todos os valores string de href, em qualquer profundidade. */
+function collectHrefs(value: unknown): string[] {
+  const hrefs: string[] = [];
+  walk(value, (obj) => {
+    if (typeof obj.href === "string") hrefs.push(obj.href);
+  });
+  return hrefs;
+}
+
+/** Todos os caminhos de assets (/algo.ext) referenciados nos dados. */
+function collectAssetPaths(value: unknown): string[] {
+  return [...new Set(allText(value).match(/"\/[^"\s]+\.(?:jpg|jpeg|png|svg|pdf|webp)"/g) ?? [])].map((m) =>
+    m.slice(1, -1)
+  );
+}
+
+const PHONE_PATTERN =
+  /wa\.me|api\.whatsapp|whatsapp:|tel:|\+\s?55|\(\d{2}\)\s?9?\d{4}[-\s]?\d{4}|\b\d{2}[\s.-]9\d{4}[-\s.]?\d{4}\b|\b9\d{4}[-\s.]\d{4}\b/i;
+
+const PUBLIC_DATA = { SITE, CONTENT, CASE_STUDY };
+
 describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
   // 1. Caminho Feliz (Happy Path)
   test("Cenário 1 (Happy Path): SITE e CONTENT possuem dados e metadados bilíngues completos", () => {
     assert.equal(SITE.name, "Philip Kazuhiro");
     assert.ok(SITE.email.includes("@"));
     assert.ok(SITE.linkedin.startsWith("https://www.linkedin.com/in/"));
-    assert.equal(
-      SITE.linkedin,
-      "https://www.linkedin.com/in/philip-kazuhiro-k-023225333/"
-    );
+    assert.equal(SITE.linkedin, "https://www.linkedin.com/in/philip-kazuhiro/");
+    assert.ok(!allText(PUBLIC_DATA).includes("philip-kazuhiro-k-"), "URL antiga do LinkedIn não pode permanecer");
     assert.ok(SITE.github.startsWith("https://github.com/"));
     assert.equal(SITE.github, "https://github.com/kazuhirokamim");
 
@@ -101,6 +131,10 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     for (const id of ["ucdb", "soka", "agu", "alura"]) {
       assert.ok(milestoneIds.includes(id), `Marco ausente: ${id}`);
     }
+    for (const m of CONTENT.about.milestones.items) {
+      assert.ok(m.title.pt.trim() && m.title.en.trim(), `Marco ${m.id} sem título PT/EN`);
+      assert.ok(m.detail.pt.trim() && m.detail.en.trim(), `Marco ${m.id} sem detalhe PT/EN`);
+    }
   });
 
   // 3. Tratamento de Erro / Integridade de Navegação (Error & Boundaries)
@@ -126,10 +160,10 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
 
   // 4. Regras de conteúdo definidas pelo founder
   test("Cenário 4 (Conteúdo): sem '250.000 eventos', sem byte.burger, sem telefone e sem menção a IA como autoria", () => {
-    const everything = allText({ CONTENT, CASE_STUDY });
+    const everything = allText(PUBLIC_DATA);
     assert.ok(!/250[.,]000/.test(everything), "Não deve conter 250.000/250,000");
     assert.ok(!/byte\.burger/i.test(everything), "byte.burger foi removido");
-    assert.ok(!/whatsapp:|\+55|\(\d{2}\)\s?9\d{4}/i.test(JSON.stringify(SITE)), "Sem telefone/WhatsApp em SITE");
+    assert.ok(!PHONE_PATTERN.test(everything), "Sem telefone/WhatsApp em SITE, CONTENT e CASE_STUDY");
     assert.ok(!/gerad[oa] por (ia|ai)|generated (by|with)|claude|gemini|chatgpt/i.test(everything));
   });
 
@@ -196,5 +230,57 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     assert.ok(allText(CASE_STUDY).includes("Playwright"));
     // Sem lista de contas, número de lojas mapeadas ou checklist interna.
     assert.ok(!/100 lojas|100 online stores|checklist antes de publicar/i.test(allText(CASE_STUDY)));
+  });
+
+  test("Cenário 8 (Bilíngue): todo par PT/EN em CONTENT e CASE_STUDY é não vazio", () => {
+    let pairs = 0;
+    walk({ CONTENT, CASE_STUDY }, (obj, path) => {
+      if (!("pt" in obj) && !("en" in obj)) return;
+      pairs++;
+      assert.deepEqual(Object.keys(obj).sort(), ["en", "pt"], `${path}: par PT/EN incompleto`);
+      for (const lang of ["pt", "en"] as const) {
+        const v = obj[lang];
+        if (typeof v === "string") assert.ok(v.trim().length > 0, `${path}.${lang} vazio`);
+        else if (Array.isArray(v)) assert.ok(v.length > 0 && v.every((x) => typeof x === "string" && x.trim()), `${path}.${lang} vazio`);
+        else assert.fail(`${path}.${lang} com tipo inesperado`);
+      }
+      if (Array.isArray(obj.pt)) assert.equal(obj.pt.length, (obj.en as unknown[]).length, `${path}: PT/EN com tamanhos diferentes`);
+    });
+    assert.ok(pairs > 50, "Esperava muitos pares PT/EN; o percorrimento não encontrou dados");
+    for (const field of [CASE_STUDY.back, CASE_STUDY.eyebrow, CASE_STUDY.title]) {
+      assert.ok(field.pt.trim() && field.en.trim());
+    }
+    assert.ok(CASE_STUDY.meta.length > 0);
+  });
+
+  test("Cenário 9 (Assets): todo arquivo referenciado nos dados e no hero existe em public/ com tamanho > 0", () => {
+    const assets = new Set([...collectAssetPaths(PUBLIC_DATA), "/images/philip-portrait.jpg"]);
+    assert.ok(assets.size >= 7, "Esperava imagens de projetos, CVs e retrato");
+    for (const asset of assets) {
+      const file = join(PUBLIC_DIR, asset);
+      assert.ok(existsSync(file), `Arquivo ausente: ${asset}`);
+      assert.ok(statSync(file).size > 0, `Arquivo vazio: ${asset}`);
+    }
+  });
+
+  test("Cenário 10 (CV): PDFs não carregam o repositório privado doc2fill nem o LinkedIn antigo", () => {
+    for (const lang of ["PT", "EN"]) {
+      const file = join(PUBLIC_DIR, "cv", `CV_Philip_Kazuhiro_${lang}.pdf`);
+      const bytes = readFileSync(file).toString("latin1");
+      assert.ok(bytes.startsWith("%PDF"), `${lang}: não é um PDF`);
+      assert.ok(!bytes.includes("github.com/kazuhirokamim/doc2fill"), `${lang}: link do doc2fill no PDF`);
+      assert.ok(!bytes.includes("philip-kazuhiro-k-"), `${lang}: LinkedIn antigo no PDF`);
+    }
+  });
+
+  test("Cenário 11 (Links): externos em https://, internos começam com / e nada de javascript:", () => {
+    const hrefs = [...collectHrefs(PUBLIC_DATA), SITE.linkedin, SITE.github, SITE.cv.pt, SITE.cv.en];
+    assert.ok(hrefs.length >= 8, "Esperava links de projetos, experiência e SITE");
+    for (const href of hrefs) {
+      assert.ok(!/^\s*(javascript|data|vbscript):/i.test(href), `Esquema proibido: ${href}`);
+      const external = /^[a-z][a-z0-9+.-]*:/i.test(href);
+      if (external) assert.ok(href.startsWith("https://"), `Link externo sem https://: ${href}`);
+      else assert.ok(href.startsWith("/") && !href.startsWith("//"), `Link interno inválido: ${href}`);
+    }
   });
 });
