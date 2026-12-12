@@ -31,7 +31,7 @@ A decisão de estrutura está em [`docs/adr/ADR-001-estrutura-conteudo.md`](docs
 
 ## Variáveis de ambiente
 
-- **`NEXT_PUBLIC_CONTACT_EMAIL`:** e-mail exibido na seção de contato e usado no `mailto:`. Ele não fica no código-fonte: `src/data/site.ts` lê a variável. Se estiver vazia ou ausente, o bloco de e-mail não aparece na página (LinkedIn e GitHub continuam).
+- **`NEXT_PUBLIC_CONTACT_EMAIL`:** e-mail exibido na seção de contato e usado no `mailto:`. O e-mail de contato não fica no código-fonte: o site o lê da variável `NEXT_PUBLIC_CONTACT_EMAIL` (configurada no Netlify); se ela estiver vazia, o botão de e-mail não aparece. Os CVs em PDF (`public/cv`) contêm o e-mail de contato profissional de propósito, por serem o documento de candidatura.
 - Para desenvolvimento local, copie `.env.example` para `.env.local` e preencha o valor. `.env.local` é ignorado pelo git.
 - Em produção (Netlify), defina a mesma variável no painel do site antes do deploy. Sem ela, o e-mail não é exibido.
 - A variável tem prefixo `NEXT_PUBLIC_`, então o valor vai para o navegador. Use só um endereço que você aceita tornar público.

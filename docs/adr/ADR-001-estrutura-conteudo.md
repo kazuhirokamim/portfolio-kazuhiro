@@ -16,8 +16,10 @@ No contexto de um portfólio bilíngue (PT/EN) com um único conteúdo-fonte, en
 
 - **Dados em `src/data/*.ts`:** cada texto visível existe em PT e EN no mesmo objeto. O teste `src/data/site-data.test.ts` falha se um idioma ficar faltando.
 - **Estudo de caso em `/case/motor-comercial`:** rota própria, alimentada por `src/data/case-study-data.ts`. Não expõe código nem dados de cliente.
-- **CVs em `public/cv`:** um PDF por idioma. `src/data/site-data.ts` escolhe o arquivo pelo idioma ativo.
+- **CVs em `public/cv`:** um PDF por idioma. `src/data/site-data.ts` escolhe o arquivo pelo idioma ativo. Os PDFs contêm o e-mail de contato profissional de propósito, por serem o documento de candidatura.
+- **E-mail de contato:** decisão do founder (12/12/2026). Não fica no código-fonte: o site o lê da variável `NEXT_PUBLIC_CONTACT_EMAIL` (configurada no Netlify); se ela estiver vazia, o botão de e-mail não aparece.
 - **Prévias em `public/projects`:** JPEG com menos de 400 KB, checado pelo teste de assets.
+- **Imagem `public/projects/neoindustria.jpg`:** arte ilustrativa do banner do projeto, sem pessoas reais (confirmado pelo founder em 12/12/2026), feita para o projeto realizado com o SENAI.
 - **Doc2Fill:** o card mostra o estado "Código em revisão" e não tem link de código enquanto o repositório estiver privado.
 - **Motor comercial:** o código pertence à empresa cliente. O site mostra só o estudo de caso sanitizado.
 
