@@ -77,7 +77,7 @@ const ALLOWED_PDF_URIS = [
   /^https:\/\/github\.com\/kazuhirokamim(\/|$)/,
   /^https:\/\/www\.linkedin\.com\/in\/philip-kazuhiro(\/|$)/,
   /^https:\/\/fitgesty-2\.onrender\.com(\/|$)/,
-  /^https:\/\/portfoliokazuhiro\.netlify\.app(\/|$)/,
+  /^https:\/\/portfolio-kazuhiro\.netlify\.app(\/|$)/,
   /^mailto:/,
 ];
 
@@ -339,6 +339,17 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
       assert.ok(!uris.some((uri) => uri.includes("doc2fill")), `${lang}: link do doc2fill no PDF`);
       assert.ok(!text.includes("philip-kazuhiro-k-"), `${lang}: LinkedIn antigo no PDF`);
       assert.ok(!PHONE_PATTERN.test(text), `${lang}: telefone/WhatsApp no PDF`);
+    }
+  });
+
+  // @tear-proof link-portfolio-cv
+  test("Cenário 10c (CV): nenhum PDF aponta para o endereço sem hífen do portfolio (responde 404)", async () => {
+    for (const lang of ["PT", "EN"]) {
+      const file = join(PUBLIC_DIR, "cv", `CV_Philip_Kazuhiro_${lang}.pdf`);
+      const { text, uris } = await extractPdf(new Uint8Array(readFileSync(file)));
+      assert.ok(text.includes("Kazuhiro"), `${lang}: extrator não leu o nome`);
+      assert.ok(!uris.some((uri) => uri.includes("portfoliokazuhiro")), `${lang}: URI com endereço sem hífen no PDF`);
+      assert.ok(!text.includes("portfoliokazuhiro"), `${lang}: endereço sem hífen no texto do PDF`);
     }
   });
 
