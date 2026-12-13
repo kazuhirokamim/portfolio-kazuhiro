@@ -83,6 +83,40 @@ const ALLOWED_PDF_URIS = [
 
 const PUBLIC_DATA = { SITE, CONTENT, CASE_STUDY };
 
+type CvTexto = { text: string; uris: string[] };
+let cvsMemo: Promise<Record<"PT" | "EN", CvTexto>> | undefined;
+
+/** Texto e URIs dos CVs PT/EN: extraídos uma vez (memoizado) e reaproveitados pelos cenários 10, 10c e 12. */
+function lerCvs(): Promise<Record<"PT" | "EN", CvTexto>> {
+  cvsMemo ??= (async () => {
+    const out = {} as Record<"PT" | "EN", CvTexto>;
+    for (const lang of ["PT", "EN"] as const) {
+      out[lang] = await extractPdf(new Uint8Array(readFileSync(join(PUBLIC_DIR, "cv", `CV_Philip_Kazuhiro_${lang}.pdf`))));
+    }
+    return out;
+  })();
+  return cvsMemo;
+}
+
+/** Linha exata da formação UCDB, como o extrator a devolve (espaços normalizados). */
+const FORMACAO_UCDB_LINHA = {
+  PT: "UCDB — Formação em Análise e Desenvolvimento de Sistemas | conclusão: 2026",
+  EN: "Universidade Católica Dom Bosco (UCDB) — Degree in Systems Analysis and Development | completed: 2026",
+} as const;
+
+/** Termos de formação ainda não concluída: proibidos nos dois CVs (case-insensitive). */
+const FORMACAO_PROIBIDA = /previs|prevista|expected|anticipated/i;
+
+/** Falhas da formação UCDB num texto de CV. Lista vazia = aprovado. */
+function falhasFormacaoUcdb(lang: "PT" | "EN", text: string): string[] {
+  const normalizado = text.replace(/\s+/g, " ");
+  const falhas: string[] = [];
+  if (!normalizado.includes(FORMACAO_UCDB_LINHA[lang])) falhas.push(`${lang}: linha exata da formação UCDB ausente`);
+  const proibido = FORMACAO_PROIBIDA.exec(normalizado);
+  if (proibido) falhas.push(`${lang}: termo proibido no PDF (formação não concluída): "${proibido[0]}"`);
+  return falhas;
+}
+
 describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
   // 1. Caminho Feliz (Happy Path)
   test("Cenário 1 (Happy Path): SITE e CONTENT possuem dados e metadados bilíngues completos", () => {
@@ -325,9 +359,9 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
   });
 
   test("Cenário 10 (CV): o texto extraído dos PDFs tem os marcadores esperados e nenhum dado proibido", async () => {
-    for (const lang of ["PT", "EN"]) {
-      const file = join(PUBLIC_DIR, "cv", `CV_Philip_Kazuhiro_${lang}.pdf`);
-      const { text, uris } = await extractPdf(new Uint8Array(readFileSync(file)));
+    const cvs = await lerCvs();
+    for (const lang of ["PT", "EN"] as const) {
+      const { text, uris } = cvs[lang];
       // Marcadores: provam que o extrator enxerga o texto (sem isso, as ausências abaixo não valem nada).
       assert.ok(text.includes("Kazuhiro"), `${lang}: extrator não leu o nome`);
       assert.ok(text.includes("Pulsense"), `${lang}: extrator não leu a experiência`);
@@ -344,9 +378,9 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
 
   // @tear-proof link-portfolio-cv
   test("Cenário 10c (CV): nenhum PDF aponta para o endereço sem hífen do portfolio (responde 404)", async () => {
-    for (const lang of ["PT", "EN"]) {
-      const file = join(PUBLIC_DIR, "cv", `CV_Philip_Kazuhiro_${lang}.pdf`);
-      const { text, uris } = await extractPdf(new Uint8Array(readFileSync(file)));
+    const cvs = await lerCvs();
+    for (const lang of ["PT", "EN"] as const) {
+      const { text, uris } = cvs[lang];
       assert.ok(text.includes("Kazuhiro"), `${lang}: extrator não leu o nome`);
       assert.ok(!uris.some((uri) => uri.includes("portfoliokazuhiro")), `${lang}: URI com endereço sem hífen no PDF`);
       assert.ok(!text.includes("portfoliokazuhiro"), `${lang}: endereço sem hífen no texto do PDF`);
@@ -359,6 +393,33 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
 
   test("Cenário 10b (CV): o extrator rejeita bytes que não são um PDF em vez de devolver texto vazio", async () => {
     await assert.rejects(extractPdf(new TextEncoder().encode("isto nao e um pdf")));
+  });
+
+  // @tear-proof formacao-ucdb-cv
+  test("Cenário 12 (CV/Formação): PT e EN trazem a linha exata da formação UCDB (conclusão 2026) e nenhum termo de formação não concluída", async () => {
+    const cvs = await lerCvs();
+    // Marcador: prova que o extrator leu o texto antes das asserções de presença/ausência.
+    assert.ok(cvs.PT.text.includes("Kazuhiro"), "PT: extrator não leu o nome");
+    assert.ok(cvs.EN.text.includes("Kazuhiro"), "EN: extrator não leu o nome");
+    for (const lang of ["PT", "EN"] as const) {
+      assert.deepEqual(falhasFormacaoUcdb(lang, cvs[lang].text), [], `${lang}: formação UCDB reprovada`);
+    }
+  });
+
+  test("Cenário 12b (CV/Formação, erro): a mesma validação reprova 'Previsão de conclusão' (PT) e 'Anticipated completion' (EN)", async () => {
+    const cvs = await lerCvs();
+    const ptNorm = cvs.PT.text.replace(/\s+/g, " ");
+    const enNorm = cvs.EN.text.replace(/\s+/g, " ");
+    const mutPT = ptNorm.replace("| conclusão: 2026", "| Previsão de conclusão: 2026");
+    const mutEN = enNorm.replace("| completed: 2026", "| Anticipated completion: 2026");
+    // Sem isto, a mutação poderia não ter sido aplicada e o caso de erro passaria por vacuidade.
+    assert.notEqual(mutPT, ptNorm, "mutação PT não aplicou: a linha real mudou");
+    assert.notEqual(mutEN, enNorm, "mutação EN não aplicou: a linha real mudou");
+    for (const [lang, mutado] of [["PT", mutPT], ["EN", mutEN]] as const) {
+      const falhas = falhasFormacaoUcdb(lang, mutado);
+      assert.ok(falhas.length > 0, `${lang}: texto mutado deveria reprovar`);
+      assert.ok(falhas.some((f) => f.includes("termo proibido")), `${lang}: reprovação sem o termo proibido`);
+    }
   });
 
   test("Cenário 11 (Links): externos em https://, internos começam com / e nada de javascript:", () => {
