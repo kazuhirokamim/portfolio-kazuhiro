@@ -361,6 +361,23 @@ describe("Duda Base + Scharp Physics Fusion Integrity Suite (TDD)", () => {
     await assert.rejects(extractPdf(new TextEncoder().encode("isto nao e um pdf")));
   });
 
+  // @tear-proof formacao-ucdb-cv
+  test("Cenário 12 (CV/Formação): PT e EN trazem a formação UCDB concluída em 2026, sem 'prevista' nem 'expected'", async () => {
+    const pt = await extractPdf(new Uint8Array(readFileSync(join(PUBLIC_DIR, "cv", "CV_Philip_Kazuhiro_PT.pdf"))));
+    const en = await extractPdf(new Uint8Array(readFileSync(join(PUBLIC_DIR, "cv", "CV_Philip_Kazuhiro_EN.pdf"))));
+    // Marcador: prova que o extrator leu o texto antes das asserções de presença/ausência.
+    assert.ok(pt.text.includes("Kazuhiro"), "PT: extrator não leu o nome");
+    assert.ok(en.text.includes("Kazuhiro"), "EN: extrator não leu o nome");
+    assert.ok(pt.text.includes("Formação em Análise e Desenvolvimento de Sistemas"), "PT: formação UCDB ausente");
+    assert.ok(pt.text.includes("conclusão: 2026"), "PT: conclusão 2026 ausente");
+    assert.ok(en.text.includes("Degree in Systems Analysis and Development"), "EN: formação UCDB ausente");
+    assert.ok(en.text.includes("completed: 2026"), "EN: conclusão 2026 ausente");
+    for (const [lang, text] of [["PT", pt.text], ["EN", en.text]] as const) {
+      assert.ok(!/prevista/i.test(text), `${lang}: 'prevista' no PDF (formação ainda não concluída)`);
+      assert.ok(!/expected/i.test(text), `${lang}: 'expected' no PDF (formação ainda não concluída)`);
+    }
+  });
+
   test("Cenário 11 (Links): externos em https://, internos começam com / e nada de javascript:", () => {
     const hrefs = [...collectHrefs(PUBLIC_DATA), SITE.linkedin, SITE.github, SITE.cv.pt, SITE.cv.en];
     assert.ok(hrefs.length >= 8, "Esperava links de projetos, experiência e SITE");
